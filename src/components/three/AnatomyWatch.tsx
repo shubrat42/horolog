@@ -24,6 +24,7 @@ import {
   createStudioEnvironment,
   createWatchLights,
   createWatchRenderer,
+  type StudioEnvironment,
 } from "@/lib/three/watchEnvironment";
 import { buildWatchTimeline } from "@/lib/three/watchTimeline";
 import { createWatchParts, disposeWatchRoot, resetWatchParts } from "@/lib/three/watchParts";
@@ -121,10 +122,20 @@ export default function AnatomyWatch({
     let labelNodes: LabelNode[] = [];
     let gap = 52;
 
-    const renderer = createWatchRenderer(canvas, variant === "mobile" ? 1.4 : 1.75);
+    // If the GL context cannot be created, fall back to the static poster and
+    // legend instead of throwing inside the effect.
+    let renderer: THREE.WebGLRenderer;
+    let environment: StudioEnvironment;
+    try {
+      renderer = createWatchRenderer(canvas, variant === "mobile" ? 1.4 : 1.75);
+      environment = createStudioEnvironment(renderer);
+    } catch {
+      setPhase("fallback");
+      onFallbackRef.current?.("webgl");
+      return;
+    }
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 140);
-    const environment = createStudioEnvironment(renderer);
     scene.environment = environment.texture;
     scene.environmentIntensity = 1.0;
     createWatchLights(scene);

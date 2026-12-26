@@ -13,6 +13,7 @@ import {
   createStudioEnvironment,
   createWatchLights,
   createWatchRenderer,
+  type StudioEnvironment,
 } from "@/lib/three/watchEnvironment";
 import { createWatchParts, disposeWatchRoot, resetWatchParts } from "@/lib/three/watchParts";
 import type { ViewerVariant, WatchParts, WatchSceneStatus } from "@/lib/three/types";
@@ -96,10 +97,20 @@ export default function HeroWatch({ variant, onStatus }: HeroWatchProps) {
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
-    const renderer = createWatchRenderer(canvas, variant === "mobile" ? 1.4 : 1.75);
+    // Creating the GL context can still fail (for example, too many live
+    // contexts), so treat that exactly like "WebGL unavailable": show the poster.
+    let renderer: THREE.WebGLRenderer;
+    let environment: StudioEnvironment;
+    try {
+      renderer = createWatchRenderer(canvas, variant === "mobile" ? 1.4 : 1.75);
+      environment = createStudioEnvironment(renderer);
+    } catch {
+      setPhase("fallback");
+      onStatusRef.current?.({ phase: "fallback", ratio: 0, reason: "webgl" });
+      return;
+    }
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 140);
-    const environment = createStudioEnvironment(renderer);
     scene.environment = environment.texture;
     scene.environmentIntensity = 1.0;
     createWatchLights(scene);

@@ -35,7 +35,7 @@ export const collections: Collection[] = [
     longDescription:
       "A watch that winds itself is a small act of engineering poetry. Each piece in this collection is automatic, with a character shaped by its movement, its finish and the way it measures a day.",
     image: "/images/collections/automatic-masterpieces.jpg",
-    imageAlt: "Illustrative exploded view of an automatic watch, showing dial, movement, case ring and crown",
+    imageAlt: "Concept exploded render of the HOROLOG watch, showing the crystal, fluted bezel, dial, movement, case and bracelet separated in order",
     mood: "Mechanical, considered, alive",
   },
   {

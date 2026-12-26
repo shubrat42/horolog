@@ -140,7 +140,7 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 ### 6. Fallbacks and reduced motion
 
 - **No WebGL 2:** `isWebGLAvailable()` fails before any renderer is created → hero keeps its poster, anatomy renders the static exploded poster, editorial copy, note and nine-item legend. No pin.
-- **Model fetch/parse error or `webglcontextlost`:** the scene calls `onFallback`; the hero keeps its poster and the anatomy section switches to the same static presentation (and removes the pin). No empty black canvas is ever shown.
+- **Model fetch/parse error, renderer/context creation failure or `webglcontextlost`:** the scene calls `onFallback` (context creation is wrapped in try/catch, so a refused WebGL context cannot crash the page); the hero keeps its poster and the anatomy section switches to the same static presentation (and removes the pin). No empty black canvas is ever shown.
 - **`prefers-reduced-motion: reduce`:** no canvases, no GSAP/ScrollTrigger pin and no watch mounts at all; hero poster + static exploded anatomy poster with legend and explanatory note.
 - Loading states: a quiet "Preparing the timepiece" indicator with download progress sits over the poster while the GLB downloads.
 - Fallback and loading posters are stills rendered from this project's own 3D scene (`hero-poster.jpg` 1600×1000, `hero-poster-mobile.jpg` 546×1181, `anatomy-poster.jpg` 1200×1200 assembled, `anatomy-exploded.jpg` 1200×1200 exploded).
@@ -223,13 +223,13 @@ public/images/
   hero/hero-poster.jpg (1600×1000), hero-poster-mobile.jpg (546×1181)     stills from the 3D hero
   anatomy/anatomy-poster.jpg (1200×1200 assembled), anatomy-exploded.jpg (1200×1200 exploded)
   editorial/intro.jpg, boutique.jpg
-  collections/the-classics.jpg, modern-icons.jpg,
-              automatic-masterpieces.jpg, everyday-elegance.jpg   (900×1200, 3:4)
-  craft/movement.jpg, dial.jpg, crown.jpg, bracelet.jpg           (900×1200, 3:4)
+  collections/the-classics.jpg, modern-icons.jpg, everyday-elegance.jpg  (900×1200, 3:4)
+  collections/automatic-masterpieces.jpg                          (900×1200, 3D exploded still)
+  craft/movement.jpg, dial.jpg, crown.jpg, bracelet.jpg           (900×1200, 3D stills)
   watches/<slug>.jpg, <slug>-detail.jpg, <slug>-close.jpg         (1000×1000, 3 per piece)
 ```
 
-`_work/build_assets.py` rebuilds product, collection, craft and editorial images from source photos in `_work/stock-hi/` and AI concept renders in `_work/raw/` (not committed; `_work/` is gitignored):
+The hero, anatomy, craftsmanship and Automatic Masterpieces images are stills captured from the 3D watch (see §5). The remaining images are built from source photos in `_work/stock-hi/` and AI concept renders in `_work/raw/` by `_work/build_assets.py` (dev-only tooling, `_work/` is gitignored). It skips the craft stills and the Automatic Masterpieces image so it does not overwrite the 3D renders:
 
 ```bash
 python3 _work/build_assets.py       # requires Pillow; Python 3.9+ tested
@@ -249,7 +249,7 @@ To use real product photography:
 - **Motion choreography and reassembly:** `src/lib/three/watchTimeline.ts`.
 - **Materials and procedural maps:** `src/lib/three/watchMaterials.ts`. **Lighting/studio env:** `src/lib/three/watchEnvironment.ts`.
 - **Generator:** edit `scripts/build-watch-model.mjs` and run `npm run model` to rebuild `public/models/horolog-watch.glb` (Node needs no extra packages beyond the installed `three`).
-- **Posters:** after changing the model or lighting, capture new stills of the WebGL canvases (hero desktop 1440×900 at 2× for 1600×1000, hero mobile 390×844, anatomy assembled and exploded at 1200×1200) and save them over the four files in `public/images/hero/` and `public/images/anatomy/`.
+- **Posters and editorial stills:** after changing the model, lighting or poses, capture new stills of the WebGL canvases (hero desktop 1440×900 at 2× for 1600×1000, hero mobile 390×844, anatomy assembled and exploded at 1200×1200, craft views at 1200×1600 cropped to 900×1200) and save them over the files in `public/images/hero/`, `public/images/anatomy/`, `public/images/craft/` and `public/images/collections/automatic-masterpieces.jpg`.
 
 ### 6. Contact form
 
@@ -327,15 +327,17 @@ GSAP and ScrollTrigger are loaded only in the browser via dynamic `import()` in 
 
 ### Captured 3D stills
 
-`public/images/hero/hero-poster*.jpg` and `public/images/anatomy/anatomy-*.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model.
+`public/images/hero/hero-poster*.jpg`, `public/images/anatomy/anatomy-*.jpg`, the four `public/images/craft/*.jpg` stills and `public/images/collections/automatic-masterpieces.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model. They replaced the earlier AI crops in the craftsmanship mosaic and the Automatic Masterpieces card, which showed a different concept watch and inconsistent exploded views (a lifted bezel beside an intact bezel).
 
 ### Generated concept renders (other sections)
 
 Six AI-generated concept renders were produced earlier for this project and refined locally:
 
-- `_work/raw/hero-base.jpg`, `_work/raw/anatomy-01-assembled.jpg`, `anatomy-02-case.jpg`, `anatomy-03-exploded.jpg` — no longer used for the hero/anatomy animations (superseded by real-time 3D); craft crops and the automatic-masterpieces collection image still come from these sources
 - `_work/raw/intro.jpg` — editorial intro still life and Omega Constellation product crops
 - `_work/raw/boutique.jpg` — editorial boutique interior (About, Contact, Closing background)
+- `_work/raw/anatomy-01-assembled.jpg` — Titan Regalia concept product crop
+- `_work/raw/hero-base.jpg` — Seiko Presage concept product crop
+- `_work/raw/anatomy-02-case.jpg`, `_work/raw/anatomy-03-exploded.jpg` — no longer used on the site (superseded by the 3D watch and its renders)
 
 All are illustrative concepts generated for this showcase, not photographs of real products or premises.
 
@@ -381,6 +383,7 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 - **WebGL unavailable (mocked `getContext("webgl2") → null`):** hero phase becomes `fallback`, anatomy renders `anatomy--static anatomy--fallback` with the exploded poster and legend, no pin, no console errors.
 - **GLB blocked (request aborted):** hero phase becomes `fallback`, anatomy switches to the static exploded poster + legend with no pin.
 - **Posters:** regenerated from the running 3D scene via `preserveDrawingBuffer`, composited over the stage gradients and saved at 1600×1000, 546×1181, 1200×1200 and 1200×1200.
+- **Craftsmanship and Automatic Masterpieces stills:** re-captured from the 3D watch at 900×1200 (movement close-up with floating dial and bezel, dial three-quarter, crown drawn out, rear bracelet/clasp view, and a diagonal exploded view for the collection card). The four craftsmanship images and the Automatic Masterpieces card were reviewed in the local production build at 1440×900; the old AI crops are no longer used on the site.
 - **Other routes and interactions** (from the earlier build, code unchanged): all 35 routes generated; catalogue filters/sort/search, product gallery, enquiry form validation, search overlay, mobile menu dialog and 404 behaviour verified. `/about`, `/collections`, `/brands`, `/watches` and `/contact` were not re-screenshotted after the homepage redesign.
 
 **Not checked:** real Safari/Firefox or physical mobile-device rendering, true GPU frame-rate/FPS measurements, Lighthouse/Core Web Vitals, screen-reader passes, formal WCAG audit, or visual review of every one of the 12 product pages. Headless Chrome uses software rendering, so the 3D frame rate on real hardware was not measured.

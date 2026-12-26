@@ -10,22 +10,22 @@ const CRAFT_IMAGES = [
   {
     src: "/images/craft/movement.jpg",
     label: "The movement",
-    alt: "Concept image of an exploded automatic watch with the dial, movement, case ring and crown layered apart in warm gold light.",
+    alt: "Concept render of the HOROLOG watch: the bezel, dial and hands float free while the exposed movement shows its gears, jewels and bridges.",
   },
   {
     src: "/images/craft/dial.jpg",
     label: "Dial finishing",
-    alt: "Concept image of a champagne dial with a gold-tone bezel, applied indices and slender hands on a dark studio background.",
+    alt: "Close-up concept render of the HOROLOG watch dial: charcoal sunburst finish, applied gold-tone indices, faceted hands and a fluted champagne-gold bezel.",
   },
   {
     src: "/images/craft/crown.jpg",
     label: "Crown and case",
-    alt: "Concept image of a watch with the bezel and inner dial lifted above the steel case to reveal the winding crown.",
+    alt: "Concept render of the HOROLOG watch at three-quarter view with its crown drawn out from the steel case, stem visible, beside the fluted gold bezel.",
   },
   {
     src: "/images/craft/bracelet.jpg",
-    label: "Strap construction",
-    alt: "Concept image of a dark brown leather strap, polished steel case and champagne dial.",
+    label: "Bracelet construction",
+    alt: "Rear concept render of the HOROLOG watch showing its brushed steel and gold bracelet loop and clasp, with the gold rotor visible through the exhibition caseback.",
   },
 ];
 
