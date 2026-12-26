@@ -7,6 +7,7 @@ import PageHero from "@/components/layout/PageHero";
 import CatalogueBrowser from "@/components/products/CatalogueBrowser";
 import { collections, getCollection } from "@/data/collections";
 import { getWatchesByCollection } from "@/data/watches";
+import { collectionPhotoCredits, creditLine } from "@/data/photoCredits";
 import { storeConfig } from "@/config/store";
 
 interface CollectionPageProps {
@@ -40,6 +41,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   if (!collection) notFound();
 
   const pieces = getWatchesByCollection(collection.slug);
+  const photoCredit = collectionPhotoCredits[collection.slug];
+  const is3dRender = photoCredit?.source === "HOROLOG original";
   const currentIndex = collections.findIndex((item) => item.slug === collection.slug);
   const previous = collections[(currentIndex - 1 + collections.length) % collections.length];
   const next = collections[(currentIndex + 1) % collections.length];
@@ -79,6 +82,13 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
             </span>
           </figcaption>
         </figure>
+        {photoCredit ? (
+          <p className="collection-credit">
+            {is3dRender
+              ? "Original HOROLOG 3D render"
+              : `Photograph: ${creditLine(photoCredit)}`}
+          </p>
+        ) : null}
       </div>
 
       <section className="catalogue-section section" aria-labelledby="collection-pieces-title">

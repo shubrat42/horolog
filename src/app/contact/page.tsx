@@ -103,14 +103,14 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <figure className="contact__figure">
               <div className="contact__figure-img">
                 <Image
-                  src="/images/editorial/boutique.jpg"
-                  alt="Illustrative concept interior of a warm, contemporary watch boutique with walnut vitrines and ivory plaster walls."
+                  src="/images/editorial/photo/boutique.jpg"
+                  alt="Photograph of a bright watch boutique interior with glass display cases and a visitor at the counter."
                   fill
                   sizes="(max-width: 960px) 100vw, 42vw"
                   className="contact__img"
                 />
               </div>
-              <figcaption>Illustrative boutique visual · not a real location</figcaption>
+              <figcaption>Photograph · a watch boutique interior · not the HOROLOG location</figcaption>
             </figure>
           </div>
 

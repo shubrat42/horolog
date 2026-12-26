@@ -123,17 +123,17 @@ export default function AboutPage() {
             </ScrollReveal>
           </div>
 
-          <div className="about-story__gallery" aria-label="Concept imagery">
+          <div className="about-story__gallery" aria-label="Photographs">
             <ScrollReveal variant="wipe" className="about-story__fig about-story__fig--large">
               <Image
-                src="/images/editorial/boutique.jpg"
-                alt="Illustrative concept interior of a warm watch boutique with ivory plaster walls, walnut vitrines and a travertine table."
+                src="/images/editorial/photo/boutique.jpg"
+                alt="Photograph of a bright watch boutique interior with glass display cases and a visitor at the counter."
                 fill
                 sizes="(max-width: 960px) 100vw, 44vw"
                 className="about-story__img"
               />
               <span className="about-story__caption">
-                Illustrative boutique visual · not a real location
+                Photograph · a watch boutique interior · not the HOROLOG location
               </span>
             </ScrollReveal>
             <ScrollReveal
@@ -142,8 +142,8 @@ export default function AboutPage() {
               className="about-story__fig about-story__fig--small"
             >
               <Image
-                src="/images/editorial/intro.jpg"
-                alt="Illustrative still life of a watch resting on warm stone beside natural linen."
+                src="/images/editorial/photo/intro.jpg"
+                alt="Photograph of a rose-gold Omega Constellation with a light champagne dial on a blue leather strap."
                 fill
                 sizes="(max-width: 960px) 50vw, 22vw"
                 className="about-story__img"

@@ -44,8 +44,8 @@ export default function IntroductionSection() {
           <figure>
             <div className="intro__img-wrap">
               <Image
-                src="/images/editorial/intro.jpg"
-                alt="Illustrative concept still life: a champagne-dial watch resting on warm travertine stone with soft linen in the background."
+                src="/images/editorial/photo/intro.jpg"
+                alt="Photograph of a rose-gold Omega Constellation with a light champagne dial on a blue leather strap, against a dark faceted background."
                 fill
                 sizes="(max-width: 900px) 100vw, 42vw"
                 className="intro__img"
@@ -53,7 +53,7 @@ export default function IntroductionSection() {
             </div>
             <figcaption className="intro__caption">
               <span>Plate 01</span>
-              <span>Illustrative concept · A study in quiet detail</span>
+              <span>Photograph · Omega Constellation · A study in quiet detail</span>
             </figcaption>
           </figure>
           <span className="intro__accent" aria-hidden="true" />

@@ -46,8 +46,8 @@ export default function WatchesPage() {
               </h2>
             </div>
             <p className="catalogue-section__intro">
-              Filters work locally and update the grid instantly. Nothing is
-              ordered, reserved or purchased on this showcase.
+              Filters work locally and update the grid instantly. Add pieces to
+            your bag for the demo checkout — no payment is taken.
             </p>
           </div>
 

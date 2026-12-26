@@ -7,6 +7,7 @@ import { Menu, Search } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import MobileMenu from "@/components/layout/MobileMenu";
 import SearchOverlay from "@/components/layout/SearchOverlay";
+import CartButton from "@/components/cart/CartButton";
 import { storeConfig } from "@/config/store";
 import { cn } from "@/lib/utils";
 
@@ -105,6 +106,7 @@ export default function Navigation() {
               <Search size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>Search</span>
             </button>
+            <CartButton variant="desktop" />
             <Link href="/about" className="nav__discover">
               Discover
             </Link>
@@ -121,6 +123,7 @@ export default function Navigation() {
             >
               <Search size={19} strokeWidth={1.5} aria-hidden="true" />
             </button>
+            <CartButton variant="icon" />
             <button
               type="button"
               className="nav__icon-button"

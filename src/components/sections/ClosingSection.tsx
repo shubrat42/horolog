@@ -13,7 +13,7 @@ export default function ClosingSection() {
     <section className="closing" aria-labelledby="closing-title">
       <div className="closing__bg" aria-hidden="true">
         <Image
-          src="/images/editorial/boutique.jpg"
+          src="/images/editorial/photo/boutique.jpg"
           alt=""
           fill
           sizes="100vw"

@@ -8,22 +8,22 @@ const COPY = storeConfig.home.craftsmanship;
 
 const CRAFT_IMAGES = [
   {
-    src: "/images/craft/movement.jpg",
+    src: "/images/craft/photo/movement.jpg",
     label: "The movement",
     alt: "Concept render of the HOROLOG watch: the bezel, dial and hands float free while the exposed movement shows its gears, jewels and bridges.",
   },
   {
-    src: "/images/craft/dial.jpg",
+    src: "/images/craft/photo/dial.jpg",
     label: "Dial finishing",
     alt: "Close-up concept render of the HOROLOG watch dial: charcoal sunburst finish, applied gold-tone indices, faceted hands and a fluted champagne-gold bezel.",
   },
   {
-    src: "/images/craft/crown.jpg",
+    src: "/images/craft/photo/crown.jpg",
     label: "Crown and case",
     alt: "Concept render of the HOROLOG watch at three-quarter view with its crown drawn out from the steel case, stem visible, beside the fluted gold bezel.",
   },
   {
-    src: "/images/craft/bracelet.jpg",
+    src: "/images/craft/photo/bracelet.jpg",
     label: "Bracelet construction",
     alt: "Rear concept render of the HOROLOG watch showing its brushed steel and gold bracelet loop and clasp, with the gold rotor visible through the exhibition caseback.",
   },

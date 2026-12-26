@@ -1,8 +1,8 @@
 # HOROLOG — Premium Multi-Brand Watch Retail Showcase
 
-HOROLOG is a frontend showcase for a premium multi-brand watch retailer in India. It pairs an editorial, ivory-and-gold visual system with a **real-time 3D watch rendered in WebGL** — an original concept timepiece whose components separate, orbit and reassemble as the visitor scrolls — alongside a searchable sample catalogue, brand and collection pages, and a demonstration enquiry form.
+HOROLOG is a frontend storefront for a premium multi-brand watch retailer in India. It pairs an editorial, ivory-and-gold visual system with a **real-time 3D watch rendered in WebGL** — an original concept timepiece whose components separate, orbit and reassemble as the visitor scrolls — alongside real watch photographs, a searchable catalogue, brand and collection pages, a shopping bag, a demo checkout and a demonstration enquiry form.
 
-> **Concept notice.** HOROLOG is a concept retail identity and frontend demonstration. It is not affiliated with, authorised by or endorsed by any watch brand shown. Brand and model names identify design directions only. Products, prices, specifications, contact details and boutique information are illustrative sample placeholders. See [Content honesty and placeholders](#content-honesty-and-placeholders).
+> **Demo shop notice.** HOROLOG is a frontend storefront demonstration. It is not affiliated with, authorised by or endorsed by any watch brand shown. Prices, availability and specifications are illustrative sample data. Product photographs show real watches and are credited to their photographers (see [Photography credits](#photography-credits)). The bag and checkout are frontend-only: no payment is taken, no order is sent and no watch is shipped. See [Content honesty and placeholders](#content-honesty-and-placeholders).
 
 ---
 
@@ -16,7 +16,8 @@ HOROLOG is a frontend showcase for a premium multi-brand watch retailer in India
 - **lucide-react** for icons
 - **next/image** + **sharp** for responsive image delivery and build-time asset preparation
 - Fonts via `next/font/google`: **Cormorant Garamond** (display) and **Manrope** (UI/body)
-- No image-sequence animation, no React Three Fiber, no backend, database or checkout layer
+- Browser storage for the shopping bag (`localStorage`, key `horolog-cart-v1`), synced across tabs; demo orders are kept in `horolog-orders-v1` and the last confirmation snapshot in `sessionStorage` — no cookies, no analytics
+- No image-sequence animation, no React Three Fiber, no backend, database, payment provider or real order processing. The bag and demo checkout are frontend-only.
 
 **Live demo:** [horolog-six.vercel.app](https://horolog-six.vercel.app)  
 **Source:** [github.com/shubrat42/horolog](https://github.com/shubrat42/horolog)
@@ -61,7 +62,8 @@ npm install --cache /tmp/horolog-npm-cache
 | `/brands` | Interactive index of eight watch houses |
 | `/brands/[slug]` | Brand story, signature notes and related sample pieces |
 | `/watches` | Full sample catalogue with local search, filters and sort |
-| `/watches/[slug]` | Product detail, 3-image gallery, sample specifications, related pieces |
+| `/watches/[slug]` | Product detail, 3-photo gallery, purchase panel (quantity, Add to bag, Buy now), sample specifications, photo credit, related pieces |
+| `/checkout` | Bag review, delivery-details demo form and demo order confirmation (frontend only, no payment) |
 | `/about` | Story, principles and a transparent "what is real" section |
 | `/contact` | Boutique details and the demonstration enquiry form |
 | `/robots.txt`, `/sitemap.xml`, `/icon.svg` | Generated metadata routes and favicon |
@@ -159,21 +161,22 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 - **Search overlay** — searches all 12 sample pieces and collections locally, shows quick suggestions when empty and links to results.
 - **ScrollReveal** — light one-time reveals on selected blocks. Wipe variants clip their children (not the observed element) so IntersectionObserver can detect them. Reduced-motion CSS disables all reveals.
 - **Catalogue** — local search, multi-select brand/category/movement/strap filters, price bands, sort (featured, price ascending/descending, newest), removable chips, empty state, and a collapsible filter panel on smaller screens.
-- **Product gallery** — three image views per piece; thumbnail clicks, previous/next buttons, ArrowLeft/ArrowRight keys and hover zoom. Product pages use this gallery, not 3D (no suitable licensed model exists for the sample catalogue; see limitations).
+- **Product gallery** — three photographic views per piece; thumbnail clicks, previous/next buttons, ArrowLeft/ArrowRight keys and hover zoom. Product pages use this gallery, not 3D (no suitable licensed model exists for the sample catalogue; see limitations).
+- **Bag and demo checkout** — “Add to bag” on product cards and product pages, “Buy now” on the product page to open checkout directly, a slide-over bag drawer (quantity 1–5, remove, subtotal, complementary delivery note), a bag badge in the navigation, and persistence across reloads and tabs (`localStorage` `storage` event sync). `/checkout` shows the bag (editable quantities), a delivery-details form with client-side validation, an error summary and focus management, then a “demo order placed” confirmation with an order reference such as `HOR-PZCOW5`. There is no payment step and no field for card, bank or UPI details. Nothing is sent over the network: the order is saved only in this browser (`localStorage`) and the bag is cleared. Delivery details typed into the form are used only in page state for the confirmation and are not stored; the order record holds the reference, time, total and item count only.
 - **Enquiry form** — local validation with an error summary and focus management; a valid submit shows an in-page "prepared — not sent" confirmation summary. Nothing is transmitted or stored.
 
 ---
 
 ## Content honesty and placeholders
 
-This is a frontend showcase, not a live store. The sample data was written so that nothing pretends to be official or current:
+This is a frontend storefront demonstration, not a live shop. The content was written so that nothing pretends to be official or current:
 
-- Every product title ends in **"— Concept Study"**. Prices are shown with a **"Sample price"** label. Specs carry **"sample data"** notes. Sample catalogue codes (`HOR-001`…) are internal and not manufacturer reference numbers.
-- Product visuals are described in `imageNote` and alt text as illustrative concept visuals, not official manufacturer photographs.
-- Brand pages include a note that brand names identify watchmakers in the concept portfolio only.
-- The footer, homepage notes and About page explain that HOROLOG is not affiliated with or authorised by any brand, and that no manufacturer logos are used.
-- The 3D watch is labelled as an original illustrative concept model; component descriptions are generic educational text, not claims about a real product.
-- Contact details, boutique address, business hours and social links are obvious bracketed placeholders in `src/config/store.ts`.
+- Prices are shown with a **"Sample price"** label and the checkout total is labelled **"Demo total"**. Specs carry **"sample data"** notes. Sample catalogue codes (`HOR-001`…) are internal and not manufacturer reference numbers.
+- Product photographs are real photographs of real watches. Each one is credited on the product page, collection page and brand page (photographer, licence, source link), and the full list is in [Photography credits](#photography-credits). Model names and specifications were matched to the watch in the photograph as described on its public source page; entries such as `seiko-presage-cocktail-time` keep an older URL slug, so the slug does not always match the model name shown.
+- Product pages say **"Photograph: … · Sample data — verify before purchase"** with a link to the photo source, and brand pages say the photo is not an official photograph of the brand.
+- The bag drawer, product page and checkout say **"Demo checkout · sample price · no payment is taken"** and **"No payment step and no bank or card details are requested."**
+- The footer, homepage notes and About page explain that HOROLOG is not affiliated with or authorised by any brand, and that the 3D watch is an original illustrative concept model.
+- Contact details, boutique address, business hours and social links are obvious bracketed placeholders in `src/config/store.ts`. The boutique photos show a real watch shop interior and are captioned as not the HOROLOG location.
 - The About page has a "What is real — and what is placeholder" section so a client can see exactly what must be replaced.
 
 No testimonials, awards, years of history, partnerships, authorisations or real addresses have been invented.
@@ -208,10 +211,11 @@ After renaming the store, also check the logo mark in `src/components/ui/Logo.ts
 | --- | --- |
 | `src/data/brands.ts` | 8 brands: name, slug, origin, short/long copy, signature notes, image, related collection |
 | `src/data/collections.ts` | 4 collections: name, number, descriptions, mood, image |
-| `src/data/watches.ts` | 12 watches: prices, categories, specs, descriptions, images, collection, flags, helpers and price bands |
+| `src/data/watches.ts` | 12 watches: prices, categories, specs, descriptions, image paths, collection, flags, helpers and price bands |
+| `src/data/photoCredits.ts` | Photographer, licence and source URL for every real photograph (products, collections, editorial) |
 | `src/types/*.ts` | TypeScript shapes for products, brands and collections |
 
-To add a watch: add an entry to `watches` in `src/data/watches.ts` (unique `slug`, `id`, and `sampleCode`), create its image set in `public/images/watches/`, and ensure its `brandSlug` and `collection` match existing entries. Routes, sitemap, filters, search, featured grids, related pieces and brand/collection pages update automatically.
+To add a watch: add an entry to `watches` in `src/data/watches.ts` (unique `slug`, `id`, and `sampleCode`), add its three photos in `public/images/watches/photo/`, add a credit in `src/data/photoCredits.ts`, and ensure its `brandSlug` and `collection` match existing entries. Routes, sitemap, filters, search, featured grids, related pieces and brand/collection pages update automatically.
 
 ### 4. Images
 
@@ -222,25 +226,20 @@ public/models/horolog-watch.glb                                 original 3D watc
 public/images/
   hero/hero-poster.jpg (1600×1000), hero-poster-mobile.jpg (546×1181)     stills from the 3D hero
   anatomy/anatomy-poster.jpg (1200×1200 assembled), anatomy-exploded.jpg (1200×1200 exploded)
-  editorial/intro.jpg, boutique.jpg
-  collections/the-classics.jpg, modern-icons.jpg, everyday-elegance.jpg  (900×1200, 3:4)
-  collections/automatic-masterpieces.jpg                          (900×1200, 3D exploded still)
-  craft/movement.jpg, dial.jpg, crown.jpg, bracelet.jpg           (900×1200, 3D stills)
-  watches/<slug>.jpg, <slug>-detail.jpg, <slug>-close.jpg         (1000×1000, 3 per piece)
+  editorial/photo/intro.jpg (900×1200), photo/boutique.jpg (1248×832)      real photographs
+  collections/photo/the-classics.jpg, modern-icons.jpg, everyday-elegance.jpg  (900×1200, real photographs)
+  collections/photo/automatic-masterpieces.jpg                    (900×1200, 3D exploded still)
+  craft/photo/movement.jpg, dial.jpg, crown.jpg, bracelet.jpg     (900×1200, 3D stills)
+  watches/photo/<slug>.jpg, <slug>-detail.jpg, <slug>-close.jpg   (900×900, 3 real-watch photos per piece)
 ```
 
-The hero, anatomy, craftsmanship and Automatic Masterpieces images are stills captured from the 3D watch (see §5). The remaining images are built from source photos in `_work/stock-hi/` and AI concept renders in `_work/raw/` by `_work/build_assets.py` (dev-only tooling, `_work/` is gitignored). It skips the craft stills and the Automatic Masterpieces image so it does not overwrite the 3D renders:
+The hero, anatomy, craftsmanship and Automatic Masterpieces images are stills captured from the 3D watch (see §5). Every other image is a real photograph of a real watch, cropped (square for products, 3:4 for collections and the editorial intro) and re-encoded as JPEG from a freely licensed source photo on Flickr or Wikimedia Commons — see [Photography credits](#photography-credits). The photos sit in versioned `photo/` folders so their URLs differ from the earlier illustrative renders and caches (browser or CDN) never serve an old image for a new one. `_work/build_assets.py` (dev-only, gitignored) built the earlier illustrative crop set; it now only writes preview sheets and does not touch the catalogue.
 
-```bash
-python3 _work/build_assets.py       # requires Pillow; Python 3.9+ tested
-```
+To use your own product photography:
 
-To use real product photography:
-
-1. Replace the files in `public/images/watches/`, `collections/`, `craft/` and `editorial/` (keep paths, or update data files).
-2. Prefer consistent square crops for products (1000×1000 JPEG/WebP, quality ~85). Gallery images can be 2–4 MB total per product; `next/image` handles resizing/format negotiation.
-3. Update `imageNote`, alt text and `imageAlt` values so they match the new images.
-4. Remove or replace the `imageNote` "illustrative concept" wording only once the imagery is genuinely owned/authorised.
+1. Replace the files in `public/images/watches/photo/`, `collections/photo/` and `editorial/photo/` (keep the names, or update the paths in `src/data/watches.ts`, `collections.ts`, `brands.ts` and the section components).
+2. Use consistent square crops for products (900–1200 px JPEG/WebP, quality ~85). `next/image` handles resizing and format negotiation.
+3. Update `imageNote`, alt text, `imageAlt` and the credit in `src/data/photoCredits.ts` so they match the new images and photographer.
 
 ### 5. Replacing or restyling the 3D watch
 
@@ -249,7 +248,7 @@ To use real product photography:
 - **Motion choreography and reassembly:** `src/lib/three/watchTimeline.ts`.
 - **Materials and procedural maps:** `src/lib/three/watchMaterials.ts`. **Lighting/studio env:** `src/lib/three/watchEnvironment.ts`.
 - **Generator:** edit `scripts/build-watch-model.mjs` and run `npm run model` to rebuild `public/models/horolog-watch.glb` (Node needs no extra packages beyond the installed `three`).
-- **Posters and editorial stills:** after changing the model, lighting or poses, capture new stills of the WebGL canvases (hero desktop 1440×900 at 2× for 1600×1000, hero mobile 390×844, anatomy assembled and exploded at 1200×1200, craft views at 1200×1600 cropped to 900×1200) and save them over the files in `public/images/hero/`, `public/images/anatomy/`, `public/images/craft/` and `public/images/collections/automatic-masterpieces.jpg`.
+- **Posters and editorial stills:** after changing the model, lighting or poses, capture new stills of the WebGL canvases (hero desktop 1440×900 at 2× for 1600×1000, hero mobile 390×844, anatomy assembled and exploded at 1200×1200, craft views at 1200×1600 cropped to 900×1200) and save them over the files in `public/images/hero/`, `public/images/anatomy/`, `public/images/craft/photo/` and `public/images/collections/photo/automatic-masterpieces.jpg`.
 
 ### 6. Contact form
 
@@ -287,13 +286,15 @@ src/
     animations/           ScrollReveal (the only remaining animation helper)
     three/                HeroWatch, AnatomyWatch, WatchPartLabels, WatchLoading
     layout/               Navigation, MobileMenu, SearchOverlay, Footer, PageHero
+    cart/                 CartProvider, CartButton, CartDrawer, QuantityStepper, AddToCartButton/ProductPurchasePanel, CheckoutClient
     products/             CatalogueBrowser, ProductCard/Grid, ProductGallery, BrandIndex, BrandWatches
     sections/             HeroSection, AnatomySection, Introduction, Brands, Collections,
                           Craftsmanship, FeaturedWatches, Closing
     contact/              EnquiryForm
     ui/                   Button, Logo, small primitives
   config/store.ts         Central white-label configuration (incl. anatomy stage and label copy)
-  data/                   Sample brands, collections, watches and helpers
+  context/CartContext.tsx Shopping bag state, localStorage persistence, cross-tab sync
+  data/                   Sample brands, collections, watches, photo credits and helpers
   hooks/                  useDisplayMode, useDialogFocus
   lib/
     gsap-client.ts        Dynamic GSAP + ScrollTrigger loader
@@ -305,13 +306,13 @@ src/
       watchEnvironment.ts Studio PMREM env, lights, renderer, camera rig, disposal
       watchPositions.ts   Stages, exploded offsets, camera keyframes, label definitions
       watchTimeline.ts    Single scrubbed GSAP timeline
-  styles/                 Design system CSS (split by area)
+  styles/                 Design system CSS (split by area; cart.css holds the bag drawer and checkout styles)
   types/                  Product, Brand, Collection types
 scripts/
   build-watch-model.mjs   Procedural generator for public/models/horolog-watch.glb
 public/
   models/horolog-watch.glb
-  images/                 Hero/anatomy 3D stills, editorial, collections, craft, watches
+  images/                 hero+anatomy 3D stills; photo/ folders: watches, collections, craft, editorial
 _work/                    Dev-only tooling (gitignored): source stills, stock sources, Python scripts
 ```
 
@@ -327,43 +328,38 @@ GSAP and ScrollTrigger are loaded only in the browser via dynamic `import()` in 
 
 ### Captured 3D stills
 
-`public/images/hero/hero-poster*.jpg`, `public/images/anatomy/anatomy-*.jpg`, the four `public/images/craft/*.jpg` stills and `public/images/collections/automatic-masterpieces.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model. They replaced the earlier AI crops in the craftsmanship mosaic and the Automatic Masterpieces card, which showed a different concept watch and inconsistent exploded views (a lifted bezel beside an intact bezel).
+`public/images/hero/hero-poster*.jpg`, `public/images/anatomy/anatomy-*.jpg`, the four `public/images/craft/photo/*.jpg` stills and `public/images/collections/photo/automatic-masterpieces.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model. They are not photographs and carry no third-party licence obligations.
 
-### Generated concept renders (other sections)
+### Photography credits
 
-Six AI-generated concept renders were produced earlier for this project and refined locally:
+All product, collection, editorial-intro and boutique images are photographs by third-party photographers, used under the licences shown below. Every product, collection and brand page shows the credit line and links to the source. Images were cropped to the site's aspect ratios and re-encoded as JPEG; no other edits were made. Where the licence is ShareAlike (CC BY-SA), the cropped version is offered under the same licence. Brand page hero images reuse one product photo of that brand.
 
-- `_work/raw/intro.jpg` — editorial intro still life and Omega Constellation product crops
-- `_work/raw/boutique.jpg` — editorial boutique interior (About, Contact, Closing background)
-- `_work/raw/anatomy-01-assembled.jpg` — Titan Regalia concept product crop
-- `_work/raw/hero-base.jpg` — Seiko Presage concept product crop
-- `_work/raw/anatomy-02-case.jpg`, `_work/raw/anatomy-03-exploded.jpg` — no longer used on the site (superseded by the 3D watch and its renders)
+| Output usage | Photographer / author | Licence | Source |
+| --- | --- | --- | --- |
+| Rolex Datejust 36 product (3 crops) | hypo.physe | CC BY-SA 2.0 | flickr.com/photos/hypophyse/4788440734/ |
+| Rolex Submariner Date product (3 crops) | hypo.physe | CC BY-SA 2.0 | flickr.com/photos/hypophyse/3909708617/ |
+| Omega Constellation product (3 crops), editorial intro, Brands hero | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/38326420916/ · intro: flickr.com/photos/johnsonwatchco/37109994990/ |
+| Longines Master Collection product (3 crops) | Nghị Trần | CC BY 2.0 | flickr.com/photos/b3kool/1400338145/ |
+| Tissot Le Locle product (3 crops) | sedu riku | Public Domain Mark 1.0 | flickr.com/photos/185966777@N03/49205103111/ |
+| Tissot PR 100 product (3 crops) | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/33868198564/ |
+| Rado Captain Cook product (3 crops) | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/35091343912/ |
+| Rado True Round product (3 crops) | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/35091343792/ |
+| Seiko Presage Cocktail Time product (3 crops) | Duc Ly | CC BY-SA 2.0 | flickr.com/photos/ducly/3596355088/ |
+| Titan Regalia product (3 crops) | Joydeep | CC BY-SA 3.0 | commons.wikimedia.org/wiki/File:Sonata_wrist_watch.jpg |
+| Titan Stellar product (3 crops) | KuwarOnline | CC BY-SA 3.0 | commons.wikimedia.org/wiki/File:Titan_Octane_Series_Watch.jpg |
+| Casio Edifice product (3 crops) | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/34548714602/ |
+| The Classics collection image | sedu riku | Public Domain Mark 1.0 | flickr.com/photos/185966777@N03/49205103111/ |
+| Modern Icons collection image | Johnson Watch | Public Domain Mark 1.0 | flickr.com/photos/johnsonwatchco/34447947603/ |
+| Everyday Elegance collection image | Joydeep | CC BY-SA 3.0 | commons.wikimedia.org/wiki/File:TITAN_watch.jpg |
+| Boutique photo (About, Contact, Closing) | Wikimedia Commons contributor | CC BY-SA 4.0 | commons.wikimedia.org/wiki/File:Philip_Stein_Group_GmbH_watch_store_23_January_2025_Philippines_interiorH.jpg |
 
-All are illustrative concepts generated for this showcase, not photographs of real products or premises.
+Notes:
 
-### Unsplash fallback photography
+- The credited photographer is not necessarily the watch brand or the watch owner; a photographer's licence covers the photograph, not the brand names or trade marks visible in it.
+- Source photos on Flickr and Commons are generally 640–1024 px on the long edge, so the 900×900 crops are upscaled slightly. Replace them with higher-resolution owned photography for a real launch.
+- Collection and product names describe the watch visible in the photo as identified on its public source page; the older illustrative renders that previously filled these slots are no longer used anywhere on the site.
 
-The following photos from [Unsplash](https://unsplash.com) (Unsplash License) are used as fallback source images for illustrative product and collection visuals after cropping, tonal grading and removal of visible third-party dial lettering:
-
-| Output usage | Unsplash photo ID / source |
-| --- | --- |
-| Rolex Datejust 36 product | `1600003014755-ba31aa59c4b6` |
-| Rolex Submariner Date product | `1594534475808-b18fc33b045e` |
-| Longines Master Collection product, product crops | `1619134778706-7015533a6150` |
-| Tissot Le Locle Chronograph product | `1542496658-e33a6d0d50f6` |
-| Tissot PR 100 product | `1434056886845-dac89ffe9b56` |
-| Rado Captain Cook product | `1495856458515-0637185db551` |
-| Rado True Round product | `1612817159949-195b6eb9e31a` |
-| Casio Edifice product | `1614164185128-e4ec99c436d7` |
-| Titan Stellar product, Everyday Elegance collection image | `1585123334904-845d60e97b29` |
-| The Classics collection image | `1620625515032-6ed0c1790c75` |
-| Modern Icons collection image | `1547996160-81dfa63595aa` |
-
-Source pattern: `https://images.unsplash.com/photo-<id>?auto=format&fit=max&w=1600&q=85&fm=jpg` (local 1600px copies are kept in `_work/stock-hi/`).
-
-**Important:** stock fallbacks are stand-ins to keep the showcase complete. They are not official manufacturer photography, and a real launch should replace them with owned or authorised product photography and confirm the appropriate usage rights for every asset. Third-party marks visible in some stock dials were digitally removed for the fallback set; removing a mark does not make the pictured object the product named in the sample data.
-
-### Fonts
+### Fonts### Fonts
 
 Cormorant Garamond and Manrope are served through `next/font/google` at build time.
 
@@ -384,7 +380,10 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 - **GLB blocked (request aborted):** hero phase becomes `fallback`, anatomy switches to the static exploded poster + legend with no pin.
 - **Posters:** regenerated from the running 3D scene via `preserveDrawingBuffer`, composited over the stage gradients and saved at 1600×1000, 546×1181, 1200×1200 and 1200×1200.
 - **Craftsmanship and Automatic Masterpieces stills:** re-captured from the 3D watch at 900×1200 (movement close-up with floating dial and bezel, dial three-quarter, crown drawn out, rear bracelet/clasp view, and a diagonal exploded view for the collection card). The four craftsmanship images and the Automatic Masterpieces card were reviewed in the local production build at 1440×900; the old AI crops are no longer used on the site.
-- **Other routes and interactions** (from the earlier build, code unchanged): all 35 routes generated; catalogue filters/sort/search, product gallery, enquiry form validation, search overlay, mobile menu dialog and 404 behaviour verified. `/about`, `/collections`, `/brands`, `/watches` and `/contact` were not re-screenshotted after the homepage redesign.
+- **Real-watch photographs (local production build, 1440×900):** `/watches` grid (12 cards, 12 “Add to bag” buttons, new `photo/` image URLs), product page gallery (Omega Constellation), homepage introduction, collections row and featured grid, and product cards were screenshotted and reviewed. Credits appear on product, collection and brand pages.
+- **Bag flow:** “Add to bag” from a product card opens the drawer with focus on the close button and body scroll locked; the bag badge updates (`Open bag, 1 item`), quantity “+” changes the line quantity and subtotal (₹9,85,000 → ₹19,70,000 for 2), and the bag persists across page navigation and reloads. The product page quantity selector and “Add to bag” added 2 more of a second piece; `/checkout` listed 2 lines totalling ₹33,20,000.
+- **Demo checkout:** submitting the empty form showed 7 field errors and moved focus to the first invalid field; a filled form placed a demo order (reference `HOR-PZCOW5`, total ₹33,20,000, 2 lines), cleared the bag (`Open bag, empty`), showed “THANK YOU, ASHA.” and stored only the order summary (reference, time, total, item count) in `localStorage`. No network request is made and no payment fields exist. No console errors were logged in the flows run on this build.
+- **Other routes and interactions** (from the earlier build, code unchanged unless noted above): all routes including `/checkout` generated; catalogue filters/sort/search, product gallery, enquiry form validation, search overlay, mobile menu dialog and 404 behaviour were verified in earlier passes. `/about`, `/collections`, `/brands` and `/contact` were updated for the new photos and credits but were not individually screenshotted after the change; mobile (390×844) views of the new bag and checkout were not screenshotted either.
 
 **Not checked:** real Safari/Firefox or physical mobile-device rendering, true GPU frame-rate/FPS measurements, Lighthouse/Core Web Vitals, screen-reader passes, formal WCAG audit, or visual review of every one of the 12 product pages. Headless Chrome uses software rendering, so the 3D frame rate on real hardware was not measured.
 
@@ -398,11 +397,12 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 4. **Model weight and compression.** The GLB is 6.38 MB raw (~1.21 MB gzip), uncompressed geometry with 14 materials and no external textures. Draco/Meshopt/KTX2 were not applied; add them if the model grows.
 5. **Label layout constraints.** On desktop, component labels are limited to at most two at once and auto-flip/clamp inside the square canvas. On ≤900 px and portrait tablets anchored labels are hidden in favour of the caption card and stage copy.
 6. **Poster regeneration is manual.** The four fallback/OG posters are stills captured from the running scene; if you change the model, materials or camera, recapture them as described in §5 above.
-7. **Frontend showcase only.** There is no backend, authentication, checkout, payment, inventory, CMS or order management. "Enquire"/"Arrange a viewing" links lead to the contact section; nothing is reserved or sold.
+7. **Frontend demo shop only.** The bag and checkout are a frontend demonstration. There is no backend, authentication, payment gateway, order fulfilment, inventory, CMS or order management. “Buy now” and “Proceed to checkout” lead to a demo form; placing a demo order writes to this browser only. A real shop needs a payment provider, server-side order storage, tax/shipping rules and confirmation emails.
 8. **Demo form.** The enquiry form validates and prepares a summary entirely in the browser. It sends and stores nothing. The on-page labels, consent text and confirmation all say so. A real transport (API/CRM/email) and spam handling must be added before launch, and the disclaimers updated only once that is live.
-9. **Illustrative catalogue.** The 12 watches, four collections, eight brands, prices (INR), specifications, badges ("New", "Featured") and availability wording are invented sample data. They are not quotes, stock indications or current retail offers. Product visuals are illustrative and are not official manufacturer photographs; some fallback stock photos show a different design from the model family named in the sample entry. Replace data and imagery together for a real catalogue.
+9. **Sample catalogue data over real photographs.** Prices (INR), specifications, badges ("New", "Featured") and availability wording ("Ready to order · demo") are sample data, not quotes, stock or current retail offers. Product photographs are real, freely licensed photographs of real watches, but their resolution and crop quality vary, the watches are not HOROLOG stock, and model names/specs were matched from the photo's public description (some URL slugs still use older names, e.g. `/watches/seiko-presage-cocktail-time` shows a Seiko 6309-7040). Replace data and imagery together for a real catalogue.
+12. **Photo licences are not brand permissions.** The photographers' licences (CC BY, CC BY-SA, Public Domain Mark) allow reuse of the photographs with credit, not use of the watch brands' trade marks; some CC BY-SA crops must stay under the same licence if redistributed. This is not legal advice.
 10. **Fonts and external assets.** Fonts are fetched at build time by `next/font`; the repo pins no local font files. If the build environment has no network access to Google Fonts, Next will fail or fall back per its font loader configuration.
-11. **Public demo deployment only.** The site is deployed on Vercel at `https://horolog-six.vercel.app` under the owner's Vercel scope, connected to the public GitHub repo `shubrat42/horolog`. It has no custom domain, analytics or monitoring. Social and contact placeholders still appear on the live site, and the catalogue remains illustrative sample data; replace them before treating it as a real storefront.
+11. **Public demo deployment only.** The site is deployed on Vercel at `https://horolog-six.vercel.app` under the owner's Vercel scope, connected to the public GitHub repo `shubrat42/horolog`. It has no custom domain, analytics or monitoring. Social and contact placeholders still appear on the live site; prices and specifications remain sample data and the checkout is a demo; replace them before treating it as a real storefront.
 12. **Not a legal/compliance package.** Privacy policy, terms, cookie consent, accessibility statement and brand-use permissions are not included. Have counsel review any real launch that uses third-party brand names.
 
 ---
@@ -410,7 +410,8 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 ## Handover checklist for a real launch
 
 - [ ] Replace `storeConfig` identity, contact details, hours, social links and real copy; set `siteUrl`.
-- [ ] Obtain and add authorised brand/product photography; replace catalogue data, prices, specs and `imageNote`/alt text.
+- [ ] Obtain and add authorised brand/product photography (or keep the credited CC photos with their attribution); replace catalogue data, prices, specs, `imageNote`/alt text and `src/data/photoCredits.ts`.
+- [ ] For a real shop, connect a payment provider and server-side order storage/fulfilment; the current bag and demo checkout are browser-only.
 - [ ] Confirm brand-use permissions and add privacy/terms pages appropriate to India (DPDP Act) and your business.
 - [ ] Wire the enquiry form to a real backend or CRM; add spam protection and success/failure handling; update demo disclaimers.
 - [ ] Run a real-device, accessibility and performance pass (including real GPU frame-rate tests of the 3D scenes); run Lighthouse on the production deployment.

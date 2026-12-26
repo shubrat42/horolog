@@ -4,6 +4,8 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
+import CartProvider from "@/components/cart/CartProvider";
+import CartDrawer from "@/components/cart/CartDrawer";
 import { storeConfig } from "@/config/store";
 
 const cormorant = Cormorant_Garamond({
@@ -87,14 +89,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       style={themeVars}
     >
       <body className="site-body">
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <Navigation />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer />
+        <CartProvider>
+          <a className="skip-link" href="#main-content">
+            Skip to content
+          </a>
+          <Navigation />
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );

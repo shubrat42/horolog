@@ -11,7 +11,7 @@ export const storeConfig = {
   description:
     "A premium multi-brand watch retail experience. Curated timepieces, considered service and a quieter way to discover watchmaking.",
   demoNotice:
-    "HOROLOG is a concept retail identity and frontend demonstration. It is not affiliated with, authorised by, or endorsed by any watch brand shown. Products, prices and specifications are illustrative sample data.",
+    "HOROLOG is a frontend storefront demonstration. It is not affiliated with, authorised by, or endorsed by any watch brand shown. Prices and specifications are illustrative sample data. Product photographs show real watches and are credited to their photographers. The demo checkout takes no payment.",
   shortDemoNotice:
     "Concept showcase · Brands and products are illustrative, not official listings.",
 
@@ -184,7 +184,7 @@ export const storeConfig = {
     featured: {
       eyebrow: "The Collector's Edit",
       headline: "A STUDY IN TIMELESS DESIGN.",
-      copy: "A considered selection from the HOROLOG catalogue. Each piece is shown as an illustrative concept, chosen for the clarity of its design rather than the noise around it.",
+      copy: "A considered selection from the HOROLOG catalogue. Each piece is shown with a photograph of the real watch, chosen for the clarity of its design rather than the noise around it.",
     },
     closing: {
       eyebrow: "Visit HOROLOG",

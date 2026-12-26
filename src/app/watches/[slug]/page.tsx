@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Info } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ProductGallery from "@/components/products/ProductGallery";
+import { ProductPurchasePanel } from "@/components/cart/AddToCartButton";
+import { watchPhotoCredits } from "@/data/photoCredits";
 import ProductGrid from "@/components/products/ProductGrid";
 import { getCollection } from "@/data/collections";
 import { getWatch, getRelatedWatches, watches } from "@/data/watches";
@@ -41,6 +43,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
   const collection = getCollection(watch.collection);
   const related = getRelatedWatches(watch, 4);
   const [modelMain, modelSub] = watch.model.split(" — ");
+  const photoCredit = watchPhotoCredits[watch.slug];
 
   const keyFacts: Array<[string, string]> = [
     ["Movement", watch.movement],
@@ -78,8 +81,8 @@ export default async function WatchPage({ params }: WatchPageProps) {
           <div className="pdp__gallery">
             <ProductGallery images={watch.images} title={`${watch.brand} ${modelMain}`} />
             <p className="pdp__gallery-note">
-              Illustrative concept views, created for this showcase. Not official
-              product photography.
+              Photographs of the real watch, credited to the photographer. Sample
+              catalogue — verify before purchase.
             </p>
           </div>
 
@@ -109,8 +112,10 @@ export default async function WatchPage({ params }: WatchPageProps) {
 
               <p className="pdp__desc">{watch.description}</p>
 
-              <div className="pdp__actions">
-                <Button href={`/contact?watch=${watch.slug}`} variant="dark" icon>
+              <ProductPurchasePanel slug={watch.slug} />
+
+              <div className="pdp__actions pdp__actions--secondary">
+                <Button href={`/contact?watch=${watch.slug}`} variant="outline-dark" icon>
                   Enquire about this piece
                 </Button>
                 <Link
@@ -123,8 +128,8 @@ export default async function WatchPage({ params }: WatchPageProps) {
               </div>
 
               <p className="pdp__checkout-note">
-                No online checkout. This showcase does not sell or reserve
-                watches, and all prices are illustrative.
+                Demo checkout only. No payment is taken, no watch is reserved or
+                shipped, and all prices are illustrative sample data.
               </p>
 
               <dl className="pdp__facts">
@@ -143,7 +148,22 @@ export default async function WatchPage({ params }: WatchPageProps) {
 
               <div className="pdp__notice">
                 <Info size={17} strokeWidth={1.4} aria-hidden="true" />
-                <p>{watch.imageNote}</p>
+                <p>
+                  {watch.imageNote}
+                  {photoCredit?.sourceUrl ? (
+                    <>
+                      {" "}
+                      <a
+                        className="pdp__credit-link"
+                        href={photoCredit.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Photo source
+                      </a>
+                    </>
+                  ) : null}
+                </p>
               </div>
             </div>
           </div>

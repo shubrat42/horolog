@@ -8,6 +8,7 @@ import BrandWatches from "@/components/products/BrandWatches";
 import { brands, getBrand } from "@/data/brands";
 import { collections, getCollection } from "@/data/collections";
 import { getWatchesByBrand } from "@/data/watches";
+import { creditLine, watchPhotoCredits } from "@/data/photoCredits";
 import { storeConfig } from "@/config/store";
 
 interface BrandPageProps {
@@ -39,6 +40,7 @@ export default async function BrandPage({ params }: BrandPageProps) {
   if (!brand) notFound();
 
   const pieces = getWatchesByBrand(brand.slug);
+  const heroCredit = pieces[0] ? watchPhotoCredits[pieces[0].slug] : undefined;
   const relatedSlugs = Array.from(new Set(pieces.map((watch) => watch.collection)));
   const relatedCollections = relatedSlugs
     .map((collectionSlug) => getCollection(collectionSlug))
@@ -102,11 +104,12 @@ export default async function BrandPage({ params }: BrandPageProps) {
                   className="brand-hero__img"
                 />
                 <span className="brand-hero__figure-label" aria-hidden="true">
-                  {brand.name} · Concept study
+                  {brand.name} · In the showcase
                 </span>
               </div>
               <figcaption>
-                Illustrative visual. Not an official {brand.name} photograph.
+                {heroCredit ? `Photograph: ${creditLine(heroCredit)}. ` : ""}
+                Not an official {brand.name} photograph.
               </figcaption>
             </figure>
           </div>
