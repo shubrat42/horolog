@@ -78,6 +78,94 @@ export const storeConfig = {
       headline: "THE ANATOMY OF TIME.",
       supporting: "Every movement has a purpose. Every component has a place.",
       note: "Scroll slowly to separate the watch. Scroll back to bring it together again.",
+      liveNote: "Real-time 3D · Scroll to disassemble · Scroll up to restore",
+      figLabel: "Fig. 03",
+      figNote: "Concept calibre · Real-time WebGL",
+      // Educational, generic descriptions. No model-specific claims.
+      stages: [
+        {
+          nav: "Complete",
+          title: "The complete timepiece",
+          tag: "Assembled",
+          description:
+            "One object, assembled and at rest. A steel case, a fluted gold bezel and a charcoal dial, held together by parts you are about to see separately.",
+        },
+        {
+          nav: "First reveal",
+          title: "The first reveal",
+          tag: "The crystal & the crown",
+          description:
+            "The crystal lifts from the dial, the bezel rises from the case and the crown draws away from the flank. Each part keeps its place in the story.",
+        },
+        {
+          nav: "Dial & hands",
+          title: "Dial and hands",
+          tag: "The dial & the hands",
+          description:
+            "The dial moves forward with its applied indices. The hour, minute and seconds hands each travel on their own axis above it.",
+        },
+        {
+          nav: "Movement",
+          title: "The movement",
+          tag: "The movement & the caseback",
+          description:
+            "With the dial out of the way and the caseback drawn back, the calibre appears: mainplate, gears, bridges, jewels and the oscillating balance.",
+        },
+        {
+          nav: "Exploded",
+          title: "The exploded view",
+          tag: "Every layer, apart",
+          description:
+            "Every layer is now apart, from the crystal at the front to the caseback and oscillating weight at the back. Nothing is hidden. Nothing is invented.",
+        },
+        {
+          nav: "Reassembled",
+          title: "Reassembly",
+          tag: "One complete timepiece",
+          description:
+            "The layers return, one by one, to the places they were made for. The watch settles as one complete timepiece once more.",
+        },
+      ],
+      components: {
+        case: {
+          label: "THE CASE",
+          note: "Polished and satin steel, shaped to hold every part in place.",
+        },
+        bezel: {
+          label: "THE BEZEL",
+          note: "A fluted champagne-gold ring framing the crystal.",
+        },
+        crystal: {
+          label: "THE CRYSTAL",
+          note: "A clear domed crystal above the dial; glass, not a picture of glass.",
+        },
+        crown: {
+          label: "THE CROWN",
+          note: "The winding crown sits at three o'clock, in line with the stem.",
+        },
+        dial: {
+          label: "THE DIAL",
+          note: "A charcoal sunburst dial with applied gold-tone indices.",
+        },
+        hands: {
+          label: "THE HANDS",
+          note: "Hour, minute and seconds hands, each independent.",
+        },
+        movement: {
+          label: "THE MOVEMENT",
+          note: "The mechanical heart: gears, bridges, jewels and a balance wheel.",
+        },
+        caseback: {
+          label: "THE CASEBACK",
+          note: "An exhibition caseback with a clear window onto the oscillating weight.",
+        },
+        bracelet: {
+          label: "THE BRACELET",
+          note: "Three-row links: brushed steel outside, polished gold in the centre.",
+        },
+      },
+      sceneNote:
+        "A real-time 3D concept model, generated for HOROLOG. Parts, materials and lighting are original and illustrative; no manufacturer model or logo is used.",
     },
     brands: {
       eyebrow: "The world of watchmaking",

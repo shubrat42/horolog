@@ -1,6 +1,6 @@
 # HOROLOG — Premium Multi-Brand Watch Retail Showcase
 
-HOROLOG is a complete frontend showcase for a premium multi-brand watch retailer in India. It pairs an editorial, ivory-and-gold visual system with a scroll-driven canvas film of a watch coming apart, a searchable sample catalogue, brand and collection pages, and a demonstration enquiry form.
+HOROLOG is a frontend showcase for a premium multi-brand watch retailer in India. It pairs an editorial, ivory-and-gold visual system with a **real-time 3D watch rendered in WebGL** — an original concept timepiece whose components separate, orbit and reassemble as the visitor scrolls — alongside a searchable sample catalogue, brand and collection pages, and a demonstration enquiry form.
 
 > **Concept notice.** HOROLOG is a concept retail identity and frontend demonstration. It is not affiliated with, authorised by or endorsed by any watch brand shown. Brand and model names identify design directions only. Products, prices, specifications, contact details and boutique information are illustrative sample placeholders. See [Content honesty and placeholders](#content-honesty-and-placeholders).
 
@@ -9,13 +9,14 @@ HOROLOG is a complete frontend showcase for a premium multi-brand watch retailer
 ## Stack
 
 - **Next.js 16** (App Router) + **React 19** + **TypeScript**
+- **Three.js 0.188** (WebGL 2) with a **GLB** model — plain Three.js scenes managed by React components, no React Three Fiber
+- **GLTFLoader** for the model, **PMREMGenerator** for a generated studio environment
+- **GSAP + ScrollTrigger** for the single pinned, scrubbed anatomy timeline
 - **Tailwind CSS v4** (base import and utility use), with the design system written as small custom CSS files in `src/styles/`
-- **GSAP + ScrollTrigger** for the pinned, scrubbed canvas films
-- **HTML Canvas** for drawing pre-rendered WebP image sequences
 - **lucide-react** for icons
 - **next/image** + **sharp** for responsive image delivery and build-time asset preparation
 - Fonts via `next/font/google`: **Cormorant Garamond** (display) and **Manrope** (UI/body)
-- No Three.js, React Three Fiber, backend, database or checkout layer
+- No image-sequence animation, no React Three Fiber, no backend, database or checkout layer
 
 **Live demo:** [horolog-six.vercel.app](https://horolog-six.vercel.app)  
 **Source:** [github.com/shubrat42/horolog](https://github.com/shubrat42/horolog)
@@ -39,6 +40,7 @@ Production build:
 npm run build
 npm run start          # serves the production build on :3000
 npm run typecheck      # tsc --noEmit
+npm run model          # regenerate public/models/horolog-watch.glb from the committed script
 ```
 
 If npm's default cache is not writable on your machine, add a cache flag:
@@ -71,9 +73,9 @@ Sample watches: 12 entries, `HOR-001` to `HOR-012`.
 
 ### Homepage sections
 
-1. **Hero** — "TIMELESS BY DESIGN.", pinned canvas film
+1. **Hero** — "TIMELESS BY DESIGN.", real-time 3D watch, calm idle turn and pointer parallax
 2. **Introduction** — "A LEGACY IN EVERY DETAIL."
-3. **Anatomy scroll film** — "THE ANATOMY OF TIME."
+3. **Anatomy of Time** — "THE ANATOMY OF TIME.", pinned scroll-scrubbed real-time 3D disassembly
 4. **Brands** — "THE NAMES THAT DEFINE TIME." (8 houses)
 5. **Collections** — "CURATED FOR EVERY MOMENT." (4 collections)
 6. **Craftsmanship** — "BEHIND EVERY SECOND." (4-image mosaic)
@@ -82,30 +84,82 @@ Sample watches: 12 entries, `HOR-001` to `HOR-012`.
 
 ---
 
-## Motion and interaction
+## Real-time 3D watch system
 
-### Hero film
+### 1. The model
 
-- 48 desktop frames (`public/animations/hero/desktop/frame-001.webp` … `frame-048.webp`) and 40 mobile frames (`…/hero/mobile/`), drawn onto a single canvas.
-- `HeroAnimation` pins the stage with GSAP ScrollTrigger, scrubs `progress` from scroll and passes it to `ImageSequence`. Scrolling back reverses the film.
-- The camera push is pre-rendered from an AI concept still; the film has no fake timeline controls. The "00 / 60" index is a decorative aria-hidden progress marker.
-- Frames load progressively (8 first, then the rest in order); while loading, the nearest loaded frame or poster is shown.
-- A poster is used before hydration, and for reduced-motion users (no pin, no canvas).
+No suitable free, login-free third-party watch GLB with true component separation was found: candidates either had one combined body with only three separate hands, a gated download, a single mesh without case/dial/crystal/movement split, or were pocket watches. Rather than use a single combined mesh or an unlicensed/branded model, HOROLOG uses an **original presentation model generated for this project**.
 
-### Anatomy film
+- **File:** `public/models/horolog-watch.glb` — 6.38 MB raw (~1.21 MB gzip), 157 nodes, 97 meshes, 91,409 triangles, 14 materials, no external textures.
+- **Generator:** `scripts/build-watch-model.mjs` builds every part from Three.js geometry (lathes, extrusions, boxes, cylinders, merged link rows) and exports it with `GLTFExporter` in Node. Run `npm run model` to rebuild it.
+- **Hierarchy:** `HorologWatch` → `Case` (band, chamfer, rehaut, four lugs), `Bezel` (body, flutes), `Crystal`, `Dial` (face, 13 markers, hub ring), `HourHand`, `MinuteHand`, `SecondHand`, `Crown` (stem, grip, collar, cap, inlay, monogram), `Movement` (spacer, mainplate, six gears, five bridges, jewels, screws, `Balance` with balance wheel and hairspring, `Rotor` with weight, hub, bearing, jewel, monogram), `Caseback` (ring, glass, inlay, engraved ring text, six screws), `Bracelet` (`BraceletTop` and `BraceletBottom`, each with merged steel links and gold links, plus `Clasp`).
+- **Registry:** `src/lib/three/watchParts.ts` maps the named nodes to the typed `watchParts` registry (`case`, `bezel`, `dial`, `crystal`, `hourHand`, `minuteHand`, `secondHand`, `crown`, `bracelet`/`braceletTop`/`braceletBottom`/`clasp`, `movement`, `caseback`, `rotor`, `balanceWheel`, gears). Each part records its rest position/rotation, so every tween starts and ends at the GLB's own values.
+- **Originality:** all geometry, the "HOROLOG" wordmark, "AUTOMATIC" and "CONCEPT STUDY" text and the caseback engraving are original. No manufacturer model, logo or trade dress is reproduced.
 
-- 96 desktop frames (`public/animations/anatomy/desktop/`) and 72 mobile frames (`public/animations/anatomy/mobile/`).
-- The section loads its sequence only when it approaches the viewport (IntersectionObserver), pins for 3.2× viewport height on desktop and 2.6× on mobile, and scrubs through assembled → crystal/bezel lift → dial → movement → full separation → return.
-- Component callouts (crystal, dial, movement, crown, case, bracelet) fade in and out from progress windows defined in `AnatomyAnimation.tsx`.
-- `prefers-reduced-motion: reduce` swaps to a static exploded poster with a readable legend; no GSAP pin or canvas is created.
+### 2. Materials, lighting and textures
 
-### Other interaction
+- `src/lib/three/watchMaterials.ts` tunes the GLB's PBR materials at runtime and adds procedural `CanvasTexture` maps: charcoal sunburst dial with wordmark and minute track, Geneva-striped bridge roughness, perlage mainplate roughness, brushed-steel streaks, fluted-bezel warmth and the engraved caseback ring.
+- `src/lib/three/watchEnvironment.ts` builds a studio **PMREM environment** from a dark room with warm overhead, key, cool strip, kicker, rim and fill light panels, then layers warm key, rim and cool fill directional lights. Tone mapping is ACES Filmic; output is sRGB. No bloom or artificial glow.
+
+### 3. Hero scene — `src/components/three/HeroWatch.tsx`
+
+- One assembled watch on a real-time canvas over the hero's existing studio gradient; the campaign typography stays in HTML above it.
+- Calm idle rotation (`sin` drift), gentle pointer parallax on desktop (passive `pointermove`, never captures wheel or touch), and a quietly oscillating balance wheel seen through the caseback.
+- Camera is computed from the canvas aspect: offset to the right of the headline on desktop; centred beneath the type on phones and portrait tablets.
+- DPR capped at 1.75 (desktop) / 1.4 (mobile). Paused when off-screen or tab-hidden via IntersectionObserver and `visibilitychange`.
+- The still poster (`public/images/hero/hero-poster.jpg`, `hero-poster-mobile.jpg`, rendered from the 3D scene) sits underneath until the first frame, and stays as the fallback if 3D cannot run.
+
+### 4. Anatomy of Time — `src/components/three/AnatomyWatch.tsx` + `src/lib/three/watchTimeline.ts`
+
+One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every position is exact at any progress) is scrubbed by one pinned ScrollTrigger:
+
+| Scroll | Stage | What moves |
+| --- | --- | --- |
+| 0–15% | 01 Complete timepiece | Watch root turns slowly; camera starts at a three-quarter angle; calm studio turn |
+| 15–30% | 02 First reveal | Crystal lifts (12–52%), bezel rises (13–38%), crown draws out (15–33%) |
+| 30–45% | 03 Dial and hands | Dial moves forward (31–54%); hour/minute/second hands separate on their own timings (32/35/38%) and fan apart |
+| 45–65% | 04 Movement | Caseback moves back (44–70%), movement offsets (48–80%), rotor swings open (48–72%), gear train turns (45–85%) |
+| 65–85% | 05 Exploded | Bracelet halves open and tilt (66–86%), clasp extends (67–86%); camera orbits broadside (up to 72°) so every layer is readable |
+| 85–100% | 06 Reassembly | Staggered returns (85–99.5%); hands, gears and rotor reset; camera settles at a final product angle |
+
+- **ScrollTrigger:** trigger = `#anatomy`, `start: "top top"`, `end: +=4.2 × innerHeight` on desktop (3.2× mobile), `pin: .anatomy__stage`, `pinSpacing: true`, `anticipatePin: 1`, `scrub: 0.7` desktop / `0.45` mobile, `invalidateOnRefresh: true`. Refresh runs after mount and after `document.fonts.ready`.
+- **Camera:** orbit keyframes live in `src/lib/three/watchPositions.ts` (yaw, pitch, radius, target). `applyCameraRig()` in `watchEnvironment.ts` converts the rig into a perspective camera pose with mild aspect correction. Mobile uses its own radii, yaw and pitch.
+- **Exploded offsets:** chosen from the model's real dimensions (case radius 2 cm, dial radius 1.565, bezel opening 1.60), in `EXPLODED_OFFSETS` — desktop and mobile variants.
+- **Labels:** nine HTML labels (case, crystal, crown, bezel, dial, hands, movement, caseback, bracelet) with editorial notes. Their anchors are local points on the moving parts; every frame the scene projects each anchor through the camera to screen pixels and writes transform/opacity to `[data-watch-label]` nodes, so React never re-renders during scroll. Each label has a progress window (at most two visible at once), and the projection code flips a caption chip to the other side of its anchor or clamps it vertically when it would leave the canvas. Labels are hidden at ≤900 px (and portrait tablets), where a live caption card replaces them.
+- **Editorial overlays:** stage kicker/title/description, six-step stage list with active highlight, a scrub progress rail driven by the `--anatomy-progress` CSS variable, figure note, live hint, and an accessible hidden component list. All copy lives in `src/config/store.ts` (`home.anatomy`) and is generic/educational — no invented model specifications.
+- **Cleanup:** cancel rAF, revert the GSAP context, kill the ScrollTrigger and timeline, remove listeners/observers, remove the CSS variable, dispose geometries/materials/textures, the PMREM target, the renderer and force context loss. Each scene parses its own GLTF copy so disposing one never touches the other; the GLB download buffer is cached once per page session.
+
+### 5. Responsive 3D presentation
+
+- `src/hooks/useDisplayMode.ts` resolves `desktop` / `mobile` (≤767 px) / `reduced` (prefers-reduced-motion) after mount.
+- **Desktop:** hero watch right of the headline; anatomy two-column with anchored labels and stage list.
+- **Mobile:** full-screen hero with centred watch, stacked scrim and full-width CTAs; anatomy uses mobile camera radii, lower DPR cap (1.4), square canvas above a caption card and progress rail; native touch scrolling, no touch handlers attached.
+- **Portrait tablets (768–1024 px portrait):** hero uses a centred camera and stacked layout; anatomy uses the caption layout.
+- Videos, image sequences and CSS 3D are not used for the watch. Other homepage sections use photography and light ScrollReveal/CSS transitions only.
+
+### 6. Fallbacks and reduced motion
+
+- **No WebGL 2:** `isWebGLAvailable()` fails before any renderer is created → hero keeps its poster, anatomy renders the static exploded poster, editorial copy, note and nine-item legend. No pin.
+- **Model fetch/parse error or `webglcontextlost`:** the scene calls `onFallback`; the hero keeps its poster and the anatomy section switches to the same static presentation (and removes the pin). No empty black canvas is ever shown.
+- **`prefers-reduced-motion: reduce`:** no canvases, no GSAP/ScrollTrigger pin and no watch mounts at all; hero poster + static exploded anatomy poster with legend and explanatory note.
+- Loading states: a quiet "Preparing the timepiece" indicator with download progress sits over the poster while the GLB downloads.
+- Fallback and loading posters are stills rendered from this project's own 3D scene (`hero-poster.jpg` 1600×1000, `hero-poster-mobile.jpg` 546×1181, `anatomy-poster.jpg` 1200×1200 assembled, `anatomy-exploded.jpg` 1200×1200 exploded).
+
+### 7. Performance notes
+
+- 91k triangles, one GLB request per session (6.38 MB raw, ~1.21 MB gzip on the wire), procedural textures generated per scene (no texture downloads).
+- Render loops are suspended off-screen and when the tab is hidden; scroll work happens in the existing rAF loop, not in scroll handlers.
+- No Draco/Meshopt or KTX2 compression is applied (the model has no external textures, and 1.2 MB gzipped was judged acceptable). This is the first optimisation to add if the model grows or the network budget is tight.
+
+---
+
+## Other interaction
 
 - **Navigation** — transparent over the hero, solid ivory after the hero sentinel; mobile menu and search are modal dialogs with focus trapping, Escape-to-close, focus return and body scroll locking.
 - **Search overlay** — searches all 12 sample pieces and collections locally, shows quick suggestions when empty and links to results.
 - **ScrollReveal** — light one-time reveals on selected blocks. Wipe variants clip their children (not the observed element) so IntersectionObserver can detect them. Reduced-motion CSS disables all reveals.
 - **Catalogue** — local search, multi-select brand/category/movement/strap filters, price bands, sort (featured, price ascending/descending, newest), removable chips, empty state, and a collapsible filter panel on smaller screens.
-- **Product gallery** — three image views per piece; thumbnail clicks, previous/next buttons, ArrowLeft/ArrowRight keys and hover zoom.
+- **Product gallery** — three image views per piece; thumbnail clicks, previous/next buttons, ArrowLeft/ArrowRight keys and hover zoom. Product pages use this gallery, not 3D (no suitable licensed model exists for the sample catalogue; see limitations).
 - **Enquiry form** — local validation with an error summary and focus management; a valid submit shows an in-page "prepared — not sent" confirmation summary. Nothing is transmitted or stored.
 
 ---
@@ -118,6 +172,7 @@ This is a frontend showcase, not a live store. The sample data was written so th
 - Product visuals are described in `imageNote` and alt text as illustrative concept visuals, not official manufacturer photographs.
 - Brand pages include a note that brand names identify watchmakers in the concept portfolio only.
 - The footer, homepage notes and About page explain that HOROLOG is not affiliated with or authorised by any brand, and that no manufacturer logos are used.
+- The 3D watch is labelled as an original illustrative concept model; component descriptions are generic educational text, not claims about a real product.
 - Contact details, boutique address, business hours and social links are obvious bracketed placeholders in `src/config/store.ts`.
 - The About page has a "What is real — and what is placeholder" section so a client can see exactly what must be replaced.
 
@@ -135,7 +190,7 @@ Edit `src/config/store.ts`. It is the single source for:
 - `logo` monogram text (`H` + `OROLOG` by default)
 - `contact`, `businessHours`, `socialLinks` (placeholders)
 - `navigation`, `secondaryNavigation`
-- `home` section copy (hero, intro, anatomy, brands, collections, craftsmanship, featured, closing)
+- `home` section copy, including the anatomy stage copy and the nine component labels/notes
 - `themeSettings` (palette mapped to CSS variables in `src/app/layout.tsx`)
 - `brandList`, `featuredCollections`
 
@@ -144,7 +199,7 @@ After renaming the store, also check the logo mark in `src/components/ui/Logo.ts
 ### 2. Theme and typography
 
 - Palette tokens are defined in `src/styles/base.css` (`--ivory`, `--white`, `--ink`, `--ink-soft`, `--gold`, `--gold-muted`, `--stone`, `--muted`, `--border`, plus dark-section tokens). The nine public colours are driven by `storeConfig.themeSettings` through CSS variables on `<html>`.
-- CSS is split by concern: `base.css`, `layout.css`, `home.css`, `home-sections.css`, `catalog.css`, `product.css`, `pages.css`, all imported from `src/app/globals.css`.
+- CSS is split by concern: `base.css`, `layout.css`, `home.css` (hero 3D, introduction, anatomy 3D, labels, caption, fallbacks), `home-sections.css`, `catalog.css`, `product.css`, `pages.css`, all imported from `src/app/globals.css`.
 - Fonts are loaded in `src/app/layout.tsx` with `next/font/google`. Change the imports there and the `--font-display` / `--font-body` variables in `base.css`.
 
 ### 3. Catalogue data
@@ -158,14 +213,15 @@ After renaming the store, also check the logo mark in `src/components/ui/Logo.ts
 
 To add a watch: add an entry to `watches` in `src/data/watches.ts` (unique `slug`, `id`, and `sampleCode`), create its image set in `public/images/watches/`, and ensure its `brandSlug` and `collection` match existing entries. Routes, sitemap, filters, search, featured grids, related pieces and brand/collection pages update automatically.
 
-### 4. Images and the fallback asset pipeline
+### 4. Images
 
 Public image layout:
 
 ```
+public/models/horolog-watch.glb                                 original 3D watch (generated)
 public/images/
-  hero/hero-poster.jpg, hero-poster-mobile.jpg
-  anatomy/anatomy-poster.jpg, anatomy-exploded.jpg
+  hero/hero-poster.jpg (1600×1000), hero-poster-mobile.jpg (546×1181)     stills from the 3D hero
+  anatomy/anatomy-poster.jpg (1200×1200 assembled), anatomy-exploded.jpg (1200×1200 exploded)
   editorial/intro.jpg, boutique.jpg
   collections/the-classics.jpg, modern-icons.jpg,
               automatic-masterpieces.jpg, everyday-elegance.jpg   (900×1200, 3:4)
@@ -173,13 +229,11 @@ public/images/
   watches/<slug>.jpg, <slug>-detail.jpg, <slug>-close.jpg         (1000×1000, 3 per piece)
 ```
 
-`_work/build_assets.py` rebuilds all product, collection, craft and editorial images (except the AI boutique and animation posters):
+`_work/build_assets.py` rebuilds product, collection, craft and editorial images from source photos in `_work/stock-hi/` and AI concept renders in `_work/raw/` (not committed; `_work/` is gitignored):
 
 ```bash
 python3 _work/build_assets.py       # requires Pillow; Python 3.9+ tested
 ```
-
-It reads source photos from `_work/stock-hi/` and AI concept renders from `_work/raw/`, crops each product to a square and builds detail/close variants, applies brand-consistent tonal grading, and writes the three sizes above. It also removes third-party dial lettering visible in fallback stock photos in memory before cropping (simple harmonic inpainting over letter-only masks). `_work/preview/` holds inspection contact sheets from the last run.
 
 To use real product photography:
 
@@ -188,26 +242,14 @@ To use real product photography:
 3. Update `imageNote`, alt text and `imageAlt` values so they match the new images.
 4. Remove or replace the `imageNote` "illustrative concept" wording only once the imagery is genuinely owned/authorised.
 
-If you keep using the AI renders, `_work/build_sequences.py` (below) regenerates the posters and films from `_work/raw/hero-base.jpg` and `_work/raw/anatomy-01-assembled.jpg`, `anatomy-02-case.jpg`, `anatomy-03-exploded.jpg`.
+### 5. Replacing or restyling the 3D watch
 
-### 5. Rebuilding the animation sequences
-
-The films are pre-rendered image sequences. Frame files are 0-indexed in code and 1-indexed in filenames: `frame-001.webp` … `frame-048.webp`.
-
-| Sequence | Desktop | Mobile | Frame size | Location |
-| --- | --- | --- | --- | --- |
-| Hero | 48 frames (~1.2 MB) | 40 frames (~0.9 MB) | 1440×900 desktop / 720×1080 mobile | `public/animations/hero/{desktop,mobile}/` |
-| Anatomy | 96 frames (~3.2 MB) | 72 frames (~1.2 MB) | 1024×1024 desktop / 720×720 mobile | `public/animations/anatomy/{desktop,mobile}/` |
-
-To regenerate from the source stills in `_work/raw/`:
-
-```bash
-python3 _work/build_sequences.py    # requires Pillow; regenerates posters + WebP frames
-```
-
-If you replace the source stills with your own renders, keep the same filenames and re-run the script, or export your own frames with the same naming and counts and update `getSequenceFrames()` in `src/lib/image-sequence.ts` and the constants in `HeroAnimation.tsx` / `AnatomyAnimation.tsx` if counts change. Also update the descriptive `ariaLabel` strings and poster files if the subject changes. The hero and anatomy `preloadCount` (8) is set in the components.
-
-Once frames or posters change, run `npm run build` again so Next.js and the production server pick up new files.
+- **Model contract:** the runtime expects a GLB whose root is named `HorologWatch` and whose key nodes match `PART_NODE_NAMES` in `src/lib/three/types.ts` (Case, Bezel, Crystal, Dial, HourHand, MinuteHand, SecondHand, Crown, Movement, Balance, Rotor, Caseback, BraceletTop, BraceletBottom, Clasp, gears `Gear_*`, `BalanceWheel`). A properly licensed GLB with separate parts can replace the file if those names are mapped in `watchParts.ts` and `PART_NODE_NAMES`.
+- **Exploded layout, camera keyframes, label anchors/windows:** `src/lib/three/watchPositions.ts` (desktop and mobile variants).
+- **Motion choreography and reassembly:** `src/lib/three/watchTimeline.ts`.
+- **Materials and procedural maps:** `src/lib/three/watchMaterials.ts`. **Lighting/studio env:** `src/lib/three/watchEnvironment.ts`.
+- **Generator:** edit `scripts/build-watch-model.mjs` and run `npm run model` to rebuild `public/models/horolog-watch.glb` (Node needs no extra packages beyond the installed `three`).
+- **Posters:** after changing the model or lighting, capture new stills of the WebGL canvases (hero desktop 1440×900 at 2× for 1600×1000, hero mobile 390×844, anatomy assembled and exploded at 1200×1200) and save them over the four files in `public/images/hero/` and `public/images/anatomy/`.
 
 ### 6. Contact form
 
@@ -221,7 +263,7 @@ To go live, add a server action or API route (e.g. `src/app/api/enquiry/route.ts
 
 ### 7. SEO and metadata
 
-- `src/app/layout.tsx` sets `metadataBase` from `storeConfig.siteUrl`, title template, description, Open Graph and Twitter defaults. Update `siteUrl`, keywords and OG image when the real domain and brand are ready.
+- `src/app/layout.tsx` sets `metadataBase` from `storeConfig.siteUrl`, title template, description, Open Graph and Twitter defaults. The OG/Twitter image is the 3D hero still (`/images/hero/hero-poster.jpg`, 1600×1000).
 - `src/app/sitemap.ts` builds URLs for all static, brand, collection and product pages from `storeConfig.siteUrl`.
 - `src/app/robots.ts` and `src/app/icon.svg` are already generated.
 - Per-page metadata lives in each route's `page.tsx` (product/brand/collection pages derive titles and descriptions from sample data).
@@ -229,7 +271,7 @@ To go live, add a server action or API route (e.g. `src/app/api/enquiry/route.ts
 ### 8. Deploying
 
 1. The GitHub repo is `shubrat42/horolog` and the Vercel project is `horolog` (scope `its-easy`), connected to that repo with production branch `main`.
-2. Vercel's defaults work: build `npm run build`, output handled by Next.js, no environment variables required.
+2. Vercel's defaults work: build `npm run build`, output handled by Next.js, no environment variables required. The 3D bundle (`three` and the scene modules) is client-only and code-split via `next/dynamic`.
 3. `storeConfig.siteUrl` is set to `https://horolog-six.vercel.app`. If you add a custom domain, update it in `src/config/store.ts` and push.
 4. A fresh clone can be linked with `vercel link` and deployed with `vercel deploy --prod`.
 5. Before any real launch: replace placeholders, connect the enquiry form backend, replace illustrative imagery/data, and have the brand/legal copy reviewed.
@@ -242,40 +284,60 @@ To go live, add a server action or API route (e.g. `src/app/api/enquiry/route.ts
 src/
   app/                    Next.js App Router routes, layout, sitemap, robots, 404
   components/
-    animations/           HeroAnimation, AnatomyAnimation, ImageSequence, ScrollReveal
+    animations/           ScrollReveal (the only remaining animation helper)
+    three/                HeroWatch, AnatomyWatch, WatchPartLabels, WatchLoading
     layout/               Navigation, MobileMenu, SearchOverlay, Footer, PageHero
     products/             CatalogueBrowser, ProductCard/Grid, ProductGallery, BrandIndex, BrandWatches
-    sections/             Homepage sections
+    sections/             HeroSection, AnatomySection, Introduction, Brands, Collections,
+                          Craftsmanship, FeaturedWatches, Closing
     contact/              EnquiryForm
     ui/                   Button, Logo, small primitives
-  config/store.ts         Central white-label configuration
+  config/store.ts         Central white-label configuration (incl. anatomy stage and label copy)
   data/                   Sample brands, collections, watches and helpers
-  hooks/                  useSequenceMode, useDialogFocus
-  lib/                    gsap-client (dynamic GSAP/ScrollTrigger load), image-sequence, utils
+  hooks/                  useDisplayMode, useDialogFocus
+  lib/
+    gsap-client.ts        Dynamic GSAP + ScrollTrigger loader
+    three/
+      types.ts            Part keys, node-name map, rig/stage/label types
+      loadWatchModel.ts   Cached GLB fetch + per-scene parse, WebGL 2 check
+      watchParts.ts       Object registry, rest transforms, reset, disposal
+      watchMaterials.ts   Runtime material tuning + procedural CanvasTextures
+      watchEnvironment.ts Studio PMREM env, lights, renderer, camera rig, disposal
+      watchPositions.ts   Stages, exploded offsets, camera keyframes, label definitions
+      watchTimeline.ts    Single scrubbed GSAP timeline
   styles/                 Design system CSS (split by area)
   types/                  Product, Brand, Collection types
+scripts/
+  build-watch-model.mjs   Procedural generator for public/models/horolog-watch.glb
 public/
-  animations/             Pre-rendered WebP sequences (hero 48+40, anatomy 96+72)
-  images/                 Editorial, hero/anatomy posters, collections, craft, watches
-_work/                    Dev-only tooling: AI source stills, stock sources, Python scripts, preview sheets
+  models/horolog-watch.glb
+  images/                 Hero/anatomy 3D stills, editorial, collections, craft, watches
+_work/                    Dev-only tooling (gitignored): source stills, stock sources, Python scripts
 ```
 
-GSAP and ScrollTrigger are loaded only in the browser via dynamic `import()` in `src/lib/gsap-client.ts`, after hydration.
+GSAP and ScrollTrigger are loaded only in the browser via dynamic `import()` in `src/lib/gsap-client.ts`, after hydration. The Three.js scenes and the model loader are dynamically imported with `ssr: false` so no WebGL code runs on the server.
 
 ---
 
 ## Assets, credits and licensing notes
 
-### Generated concept renders
+### Original 3D watch model
 
-Six AI-generated concept renders were produced for this project and refined locally:
+`public/models/horolog-watch.glb` is generated by the committed `scripts/build-watch-model.mjs` from mathematical primitives and original canvas-drawn textures created at runtime. It uses no third-party meshes, textures, HDRIs or brand marks, so it carries no third-party licence obligations. It is an illustrative concept object, not a replica of any commercial watch.
 
-- `_work/raw/hero-base.jpg` — hero source and hero film
-- `_work/raw/anatomy-01-assembled.jpg`, `anatomy-02-case.jpg`, `anatomy-03-exploded.jpg` — anatomy film, craft crops, automatic-masterpieces collection image
+### Captured 3D stills
+
+`public/images/hero/hero-poster*.jpg` and `public/images/anatomy/anatomy-*.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model.
+
+### Generated concept renders (other sections)
+
+Six AI-generated concept renders were produced earlier for this project and refined locally:
+
+- `_work/raw/hero-base.jpg`, `_work/raw/anatomy-01-assembled.jpg`, `anatomy-02-case.jpg`, `anatomy-03-exploded.jpg` — no longer used for the hero/anatomy animations (superseded by real-time 3D); craft crops and the automatic-masterpieces collection image still come from these sources
 - `_work/raw/intro.jpg` — editorial intro still life and Omega Constellation product crops
 - `_work/raw/boutique.jpg` — editorial boutique interior (About, Contact, Closing background)
 
-All are illustrative concepts generated for this showcase, not photographs of real products or premises. AI generation was rate-limited for much of the build, so only these six renders were produced; the remaining product/collection imagery uses the fallback approach below.
+All are illustrative concepts generated for this showcase, not photographs of real products or premises.
 
 ### Unsplash fallback photography
 
@@ -297,9 +359,7 @@ The following photos from [Unsplash](https://unsplash.com) (Unsplash License) ar
 
 Source pattern: `https://images.unsplash.com/photo-<id>?auto=format&fit=max&w=1600&q=85&fm=jpg` (local 1600px copies are kept in `_work/stock-hi/`).
 
-**Important:** stock fallbacks are stand-ins to keep the showcase complete while generation was unavailable. They are not official manufacturer photography, and a real launch should replace them with owned or authorised product photography and confirm the appropriate usage rights for every asset.
-
-Third-party marks visible in some stock dials were digitally removed for the fallback set, because the imagery is presented as unaffiliated concept visuals. Removing a mark does not make the pictured object the product named in the sample data; see the limitations below.
+**Important:** stock fallbacks are stand-ins to keep the showcase complete. They are not official manufacturer photography, and a real launch should replace them with owned or authorised product photography and confirm the appropriate usage rights for every asset. Third-party marks visible in some stock dials were digitally removed for the fallback set; removing a mark does not make the pictured object the product named in the sample data.
 
 ### Fonts
 
@@ -309,32 +369,38 @@ Cormorant Garamond and Manrope are served through `next/font/google` at build ti
 
 ## QA performed
 
-Verified locally against the production build (`npm run build`, Next.js 16.5.3) and `tsc --noEmit`:
+Verified locally against the production build (`npm run build`, Next.js 16.5.3, `tsc --noEmit` clean) in headless Chrome via agent-browser, using `npm run start` on `127.0.0.1:3100`:
 
-- All 35 routes generated; static pages include brand, collection and product slugs; `/contact` renders dynamically.
-- Headless Chrome checks at **1440×900 desktop**, **820×1180 tablet** and **390×844 mobile**: no horizontal overflow at any tested size, no console or page errors reported.
-- Homepage: hero canvas film loads desktop frames and scrubs; anatomy status/frame/labels matched expected progress values at 0.10/0.38/0.62/0.88; reversed and static states observed; reduced-motion run produced no pin-spacers/canvas and showed posters with static anatomy legend.
-- Scroll reveals verified on homepage intro, collections, craftsmanship, featured, closing, `/collections` features and `/about` gallery after the wipe-reveal fix.
-- Search overlay: opens with focus in the search field, lists live results (tested "tissot" → 2 pieces), Escape closes and returns focus to the Search button.
-- Catalogue: brand filter Tissot → 2 pieces; search "pr 100" → 1 piece; empty state for "zzzz"; sort verified for price ascending (Titan Stellar first), price descending (Rolex Datejust first), newest (PR 100, True Round, Stellar first) and featured order.
-- Product page: gallery thumbnail clicks and ArrowRight change the active view; specs and related pieces render.
-- Enquiry form: empty submit produced 4 field errors, an error summary and focus on the name field; valid submit produced the "prepared — but not sent" confirmation with reviewable summary and focus on its heading.
-- Mobile: menu dialog opens with focus on Close, locks scroll, closes on Escape and restores focus; filter panel opens/checks Rolex (2 pieces)/closes; mobile frames used for both films (anatomy frame 044/072 at 60% on mobile).
-- `/definitely-not-a-page` returned HTTP 404 and rendered the custom 404 with three recovery links.
+- **Model:** GLB parses with the expected hierarchy (157 nodes, 97 meshes, 91,409 triangles, 14 materials); the registry exposes 18 named nodes (case, lugs, bezel, crystal, dial, crown, three hands, movement, rotor, balance and balance wheel, caseback, bracelet with its two halves and clasp) plus the six-gear train.
+- **Hero (1440×900 desktop, 390×844 mobile):** `hero-watch` reaches `data-ready="true"`, WebGL canvas renders the watch, `hero__live` tag appears, poster is hidden, no console errors; pointer parallax and idle rotation are code-driven (not separately measured).
+- **Anatomy desktop (1440×900):** section pins (pin spacer 4680 px = 900 + 4.2×900); sampled progress 0.03 / 0.22 / 0.30 / 0.36 / 0.50 / 0.58 / 0.66 / 0.76 / 1.0 returned `--anatomy-progress` values equal to the scroll target and switched the stage list/copy correctly. Screenshots reviewed at assembled, first reveal (crystal/bezel/crown away), dial stage, movement stage, exploded view and reassembled final. Labels appeared in their windows and flipped sides so none were clipped.
+- **Reverse + pin release:** scrolling from 0.78 back to 0.25 returned progress 0.2500, stage "First reveal" and the crystal + crown labels — the same state as forward at 0.25. Scrolling 500 px past the pin end left the stage at `top: -500px`, `position: relative`, with the Brands section next; scrolling back into the section re-pinned it at `top: 0` with the correct mid-progress.
+- **Anatomy mobile (390×844, touch device profile):** no horizontal overflow, mobile camera and DPR cap active, labels replaced by the caption card; caption count/title matched stages at 0.03 / 0.30 / 0.56 / 0.80 / 1.0; screenshots reviewed for assembled, first reveal, movement and exploded.
+- **Tablet (820×1180 portrait):** layouts adapt (hero centred, anatomy caption layout), no horizontal overflow.
+- **Reduced motion (`prefers-reduced-motion: reduce`):** zero canvases, no `.hero-watch` / `.anatomy-watch`, no pin spacer; hero poster visible; anatomy shows the exploded poster, note and nine-item legend.
+- **WebGL unavailable (mocked `getContext("webgl2") → null`):** hero phase becomes `fallback`, anatomy renders `anatomy--static anatomy--fallback` with the exploded poster and legend, no pin, no console errors.
+- **GLB blocked (request aborted):** hero phase becomes `fallback`, anatomy switches to the static exploded poster + legend with no pin.
+- **Posters:** regenerated from the running 3D scene via `preserveDrawingBuffer`, composited over the stage gradients and saved at 1600×1000, 546×1181, 1200×1200 and 1200×1200.
+- **Other routes and interactions** (from the earlier build, code unchanged): all 35 routes generated; catalogue filters/sort/search, product gallery, enquiry form validation, search overlay, mobile menu dialog and 404 behaviour verified. `/about`, `/collections`, `/brands`, `/watches` and `/contact` were not re-screenshotted after the homepage redesign.
 
-**Not checked:** real Safari/Firefox/mobile-device rendering, screen-reader passes, formal WCAG audit, Lighthouse/Core Web Vitals measurements, or visual review of every one of the 12 product pages (the same template and image set are used throughout; the Datejust 36 page and the contact sheet of all product imagery were reviewed).
+**Not checked:** real Safari/Firefox or physical mobile-device rendering, true GPU frame-rate/FPS measurements, Lighthouse/Core Web Vitals, screen-reader passes, formal WCAG audit, or visual review of every one of the 12 product pages. Headless Chrome uses software rendering, so the 3D frame rate on real hardware was not measured.
 
 ---
 
 ## Known limitations and honest handover
 
-1. **Frontend showcase only.** There is no backend, authentication, checkout, payment, inventory, CMS or order management. "Enquire"/"Arrange a viewing" links lead to the contact section; nothing is reserved or sold.
-2. **Demo form.** The enquiry form validates and prepares a summary entirely in the browser. It sends and stores nothing. The on-page labels, consent text and confirmation all say so. A real transport (API/CRM/email) and spam handling must be added before launch, and the disclaimers updated only once that is live.
-3. **Illustrative catalogue.** The 12 watches, four collections, eight brands, prices (INR), specifications, badges ("New", "Featured") and availability wording are invented sample data. They are not quotes, stock indications or current retail offers. Product visuals are illustrative and are not official manufacturer photographs; some fallback stock photos show a different design from the model family named in the sample entry. Replace data and imagery together for a real catalogue.
-4. **Image generation limit during build.** The image service was rate-limited for much of the build, so the intended all-AI product set could not be produced. Six concept renders were obtained (hero, three anatomy keyframes, intro, boutique). The rest of the product/editorial set uses the licensed stock fallbacks and crops described above, with cleanup of visible third-party lettering and data tuned to reduce mismatches. For launch, replace these with owned or authorised imagery. `python3 _work/build_assets.py` can regenerate the current set if you swap the sources.
-5. **Fonts and external assets.** Fonts are fetched at build time by `next/font`; the repo pins no local font files. If the build environment has no network access to Google Fonts, Next will fail or fall back per its font loader configuration.
-6. **Public demo deployment only.** The site is deployed on Vercel at `https://horolog-six.vercel.app` under the owner's Vercel scope, connected to the public GitHub repo `shubrat42/horolog`. It has no custom domain, analytics or monitoring. Social and contact placeholders still appear on the live site, and the catalogue remains illustrative sample data; replace them before treating it as a real storefront.
-7. **Not a legal/compliance package.** Privacy policy, terms, cookie consent, accessibility statement and brand-use permissions are not included. Have counsel review any real launch that uses third-party brand names.
+1. **3D model is original, not sourced.** No free, login-free third-party watch GLB with full component separation and a suitable licence was found. The watch in the browser is generated by the committed script; it is an illustrative concept, not a scan or replica of a real product. If a licensed, properly separated GLB becomes available, it can replace it through the node-name contract described above.
+2. **No 3D on product detail pages.** The brief allowed an interactive 3D model there only if a suitable asset existed; since the catalogue pieces have no licensed separated models, product pages keep the premium image gallery.
+3. **WebGL 2 required.** Three.js r188 needs WebGL 2. Browsers without it (or with GPU blocklisted) receive the static poster + legend fallback; this is by design, not a functioning 3D experience.
+4. **Model weight and compression.** The GLB is 6.38 MB raw (~1.21 MB gzip), uncompressed geometry with 14 materials and no external textures. Draco/Meshopt/KTX2 were not applied; add them if the model grows.
+5. **Label layout constraints.** On desktop, component labels are limited to at most two at once and auto-flip/clamp inside the square canvas. On ≤900 px and portrait tablets anchored labels are hidden in favour of the caption card and stage copy.
+6. **Poster regeneration is manual.** The four fallback/OG posters are stills captured from the running scene; if you change the model, materials or camera, recapture them as described in §5 above.
+7. **Frontend showcase only.** There is no backend, authentication, checkout, payment, inventory, CMS or order management. "Enquire"/"Arrange a viewing" links lead to the contact section; nothing is reserved or sold.
+8. **Demo form.** The enquiry form validates and prepares a summary entirely in the browser. It sends and stores nothing. The on-page labels, consent text and confirmation all say so. A real transport (API/CRM/email) and spam handling must be added before launch, and the disclaimers updated only once that is live.
+9. **Illustrative catalogue.** The 12 watches, four collections, eight brands, prices (INR), specifications, badges ("New", "Featured") and availability wording are invented sample data. They are not quotes, stock indications or current retail offers. Product visuals are illustrative and are not official manufacturer photographs; some fallback stock photos show a different design from the model family named in the sample entry. Replace data and imagery together for a real catalogue.
+10. **Fonts and external assets.** Fonts are fetched at build time by `next/font`; the repo pins no local font files. If the build environment has no network access to Google Fonts, Next will fail or fall back per its font loader configuration.
+11. **Public demo deployment only.** The site is deployed on Vercel at `https://horolog-six.vercel.app` under the owner's Vercel scope, connected to the public GitHub repo `shubrat42/horolog`. It has no custom domain, analytics or monitoring. Social and contact placeholders still appear on the live site, and the catalogue remains illustrative sample data; replace them before treating it as a real storefront.
+12. **Not a legal/compliance package.** Privacy policy, terms, cookie consent, accessibility statement and brand-use permissions are not included. Have counsel review any real launch that uses third-party brand names.
 
 ---
 
@@ -344,7 +410,7 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3) 
 - [ ] Obtain and add authorised brand/product photography; replace catalogue data, prices, specs and `imageNote`/alt text.
 - [ ] Confirm brand-use permissions and add privacy/terms pages appropriate to India (DPDP Act) and your business.
 - [ ] Wire the enquiry form to a real backend or CRM; add spam protection and success/failure handling; update demo disclaimers.
-- [ ] Run a real-device, accessibility and performance pass; run Lighthouse on the production deployment.
+- [ ] Run a real-device, accessibility and performance pass (including real GPU frame-rate tests of the 3D scenes); run Lighthouse on the production deployment.
 - [ ] Connect a custom domain in Vercel, update `siteUrl` in `src/config/store.ts`, and push.
 
 ---

@@ -1,6 +1,6 @@
-import HeroAnimation from "@/components/animations/HeroAnimation";
+import HeroSection from "@/components/sections/HeroSection";
 import IntroductionSection from "@/components/sections/IntroductionSection";
-import AnatomyAnimation from "@/components/animations/AnatomyAnimation";
+import AnatomySection from "@/components/sections/AnatomySection";
 import BrandsSection from "@/components/sections/BrandsSection";
 import CollectionsSection from "@/components/sections/CollectionsSection";
 import CraftsmanshipSection from "@/components/sections/CraftsmanshipSection";
@@ -10,9 +10,9 @@ import ClosingSection from "@/components/sections/ClosingSection";
 export default function HomePage() {
   return (
     <>
-      <HeroAnimation />
+      <HeroSection />
       <IntroductionSection />
-      <AnatomyAnimation />
+      <AnatomySection />
       <BrandsSection />
       <CollectionsSection />
       <CraftsmanshipSection />

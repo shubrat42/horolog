@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/hero/hero-poster.jpg",
-        width: 1392,
-        height: 752,
-        alt: "A two-tone dress watch on dark stone in a warm studio — HOROLOG concept showcase.",
+        width: 1600,
+        height: 1000,
+        alt: "A concept mechanical watch with a fluted champagne-gold bezel, charcoal dial and steel bracelet on a dark studio background — HOROLOG.",
       },
     ],
   },
