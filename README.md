@@ -17,7 +17,10 @@ HOROLOG is a complete frontend showcase for a premium multi-brand watch retailer
 - Fonts via `next/font/google`: **Cormorant Garamond** (display) and **Manrope** (UI/body)
 - No Three.js, React Three Fiber, backend, database or checkout layer
 
-The project is Vercel-ready: no environment variables are required for a build.
+**Live demo:** [horolog-six.vercel.app](https://horolog-six.vercel.app)  
+**Source:** [github.com/shubrat42/horolog](https://github.com/shubrat42/horolog)
+
+The Vercel project is connected to the GitHub repo, so pushes to `main` deploy automatically. No environment variables are required for a build.
 
 ---
 
@@ -225,10 +228,11 @@ To go live, add a server action or API route (e.g. `src/app/api/enquiry/route.ts
 
 ### 8. Deploying
 
-1. Push the project to your Git provider.
-2. Import it into Vercel. The defaults work: build `npm run build`, output handled by Next.js, no environment variables required.
-3. Set `storeConfig.siteUrl` to the production URL and redeploy.
-4. Before any real launch: replace placeholders, connect the enquiry form backend, replace illustrative imagery/data, and have the brand/legal copy reviewed.
+1. The GitHub repo is `shubrat42/horolog` and the Vercel project is `horolog` (scope `its-easy`), connected to that repo with production branch `main`.
+2. Vercel's defaults work: build `npm run build`, output handled by Next.js, no environment variables required.
+3. `storeConfig.siteUrl` is set to `https://horolog-six.vercel.app`. If you add a custom domain, update it in `src/config/store.ts` and push.
+4. A fresh clone can be linked with `vercel link` and deployed with `vercel deploy --prod`.
+5. Before any real launch: replace placeholders, connect the enquiry form backend, replace illustrative imagery/data, and have the brand/legal copy reviewed.
 
 ---
 
@@ -329,7 +333,7 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3) 
 3. **Illustrative catalogue.** The 12 watches, four collections, eight brands, prices (INR), specifications, badges ("New", "Featured") and availability wording are invented sample data. They are not quotes, stock indications or current retail offers. Product visuals are illustrative and are not official manufacturer photographs; some fallback stock photos show a different design from the model family named in the sample entry. Replace data and imagery together for a real catalogue.
 4. **Image generation limit during build.** The image service was rate-limited for much of the build, so the intended all-AI product set could not be produced. Six concept renders were obtained (hero, three anatomy keyframes, intro, boutique). The rest of the product/editorial set uses the licensed stock fallbacks and crops described above, with cleanup of visible third-party lettering and data tuned to reduce mismatches. For launch, replace these with owned or authorised imagery. `python3 _work/build_assets.py` can regenerate the current set if you swap the sources.
 5. **Fonts and external assets.** Fonts are fetched at build time by `next/font`; the repo pins no local font files. If the build environment has no network access to Google Fonts, Next will fail or fall back per its font loader configuration.
-6. **Deployment not done.** The project was tested locally only; no Vercel deployment, domain or analytics were connected. `siteUrl` remains the placeholder `https://horolog.example`, and social/contact placeholders must be replaced before publishing.
+6. **Public demo deployment only.** The site is deployed on Vercel at `https://horolog-six.vercel.app` under the owner's Vercel scope, connected to the public GitHub repo `shubrat42/horolog`. It has no custom domain, analytics or monitoring. Social and contact placeholders still appear on the live site, and the catalogue remains illustrative sample data; replace them before treating it as a real storefront.
 7. **Not a legal/compliance package.** Privacy policy, terms, cookie consent, accessibility statement and brand-use permissions are not included. Have counsel review any real launch that uses third-party brand names.
 
 ---
@@ -341,7 +345,7 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3) 
 - [ ] Confirm brand-use permissions and add privacy/terms pages appropriate to India (DPDP Act) and your business.
 - [ ] Wire the enquiry form to a real backend or CRM; add spam protection and success/failure handling; update demo disclaimers.
 - [ ] Run a real-device, accessibility and performance pass; run Lighthouse on the production deployment.
-- [ ] Deploy to Vercel (or your host of choice) and update DNS/metadata.
+- [ ] Connect a custom domain in Vercel, update `siteUrl` in `src/config/store.ts`, and push.
 
 ---
 

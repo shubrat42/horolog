@@ -4,7 +4,7 @@
  * Placeholders are intentionally obvious and must be replaced before launch.
  */
 export const storeConfig = {
-  siteUrl: "https://horolog.example",
+  siteUrl: "https://horolog-six.vercel.app",
   storeName: "HOROLOG",
   wordmark: "HOROLOG",
   tagline: "Every second has a story.",
