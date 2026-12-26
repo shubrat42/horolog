@@ -50,11 +50,11 @@ export default function HeroSection() {
             <picture className="hero__fallback">
               <source
                 media="(max-width: 767px)"
-                srcSet="/images/hero/hero-poster-mobile.jpg"
+                srcSet="/images/hero/photo/hero-poster-mobile.jpg"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/hero/hero-poster.jpg"
+                src="/images/hero/photo/hero-poster.jpg"
                 alt="A concept mechanical watch with a champagne-gold fluted bezel, charcoal dial and steel-and-gold bracelet, shown against a dark studio background."
                 fetchPriority="high"
                 draggable={false}
@@ -102,7 +102,7 @@ export default function HeroSection() {
             <p className="hero__live" aria-hidden="true">
               <span className="hero__live-dot" />
               Real-time 3D
-              <span className="hero__live-extra"> · Move your cursor</span>
+              <span className="hero__live-extra"> · Drag to turn</span>
             </p>
           ) : null}
 

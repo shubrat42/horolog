@@ -78,7 +78,7 @@ export const storeConfig = {
       headline: "THE ANATOMY OF TIME.",
       supporting: "Every movement has a purpose. Every component has a place.",
       note: "Scroll slowly to separate the watch. Scroll back to bring it together again.",
-      liveNote: "Real-time 3D · Scroll to disassemble · Scroll up to restore",
+      liveNote: "Real-time 3D · Scroll to disassemble · Drag to turn",
       figLabel: "Fig. 03",
       figNote: "Concept calibre · Real-time WebGL",
       // Educational, generic descriptions. No model-specific claims.

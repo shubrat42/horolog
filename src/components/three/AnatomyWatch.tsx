@@ -34,9 +34,18 @@ import {
   labelOpacity,
   stageIndexAt,
 } from "@/lib/three/watchPositions";
-import type { ViewerVariant, WatchParts } from "@/lib/three/types";
+import type { CameraRig, ViewerVariant, WatchParts } from "@/lib/three/types";
 
 const COPY = storeConfig.home.anatomy;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Free-look limits, in degrees, added on top of the scripted camera orbit. */
+const ORBIT_YAW_LIMIT = 70;
+const ORBIT_PITCH_MIN = -26;
+const ORBIT_PITCH_MAX = 26;
 
 export interface AnatomyWatchProps {
   sectionRef: RefObject<HTMLElement | null>;
@@ -108,8 +117,16 @@ export default function AnatomyWatch({
     let visible = true;
     let pageVisible = !document.hidden;
     let lastStage = -1;
+    let lastFrame = performance.now();
+    let sweep = 0;
+
+    // Dragging adds a free-look orbit around the watch without fighting the
+    // pinned scroll: scroll owns the disassembly, drag only turns the view.
+    const orbit = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, vYaw: 0, vPitch: 0 };
+    let drag: { id: number; x: number; y: number; t: number } | null = null;
 
     const rig = createInitialRig(variant);
+    const viewRig: CameraRig = { ...rig };
     const projection = new THREE.Vector3();
     interface LabelNode {
       el: HTMLElement;
@@ -193,6 +210,71 @@ export default function AnatomyWatch({
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
 
+    /* ---------------- drag to look around ---------------- */
+
+    const onCanvasPointerDown = (event: PointerEvent) => {
+      if (drag) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now() };
+      orbit.tYaw = orbit.yaw;
+      orbit.tPitch = orbit.pitch;
+      orbit.vYaw = 0;
+      orbit.vPitch = 0;
+      wrap.classList.add("is-dragging");
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        /* capture is best-effort */
+      }
+      // Touch keeps native vertical scrolling (touch-action: pan-y in CSS).
+      if (event.pointerType !== "touch") event.preventDefault();
+    };
+
+    const onCanvasPointerMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - drag.t) / 1000;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      drag.t = now;
+      // Drag like a hand on the watch: it turns with the pointer.
+      orbit.tYaw = clamp(orbit.tYaw - dx * 0.17, -ORBIT_YAW_LIMIT, ORBIT_YAW_LIMIT);
+      orbit.tPitch = clamp(orbit.tPitch + dy * 0.11, ORBIT_PITCH_MIN, ORBIT_PITCH_MAX);
+      orbit.vYaw = clamp(orbit.vYaw * 0.55 + ((-dx * 0.17) / dt) * 0.45, -160, 160);
+      orbit.vPitch = clamp(orbit.vPitch * 0.55 + ((dy * 0.11) / dt) * 0.45, -90, 90);
+    };
+
+    const endOrbitDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      // A held-still release should not fling the view.
+      if (performance.now() - drag.t > 90) {
+        orbit.vYaw = 0;
+        orbit.vPitch = 0;
+      }
+      drag = null;
+      wrap.classList.remove("is-dragging");
+      try {
+        canvas.releasePointerCapture(event.pointerId);
+      } catch {
+        /* capture is best-effort */
+      }
+    };
+
+    const onCanvasDoubleClick = () => {
+      orbit.tYaw = 0;
+      orbit.tPitch = 0;
+      orbit.vYaw = 0;
+      orbit.vPitch = 0;
+    };
+
+    canvas.addEventListener("pointerdown", onCanvasPointerDown);
+    canvas.addEventListener("pointermove", onCanvasPointerMove);
+    canvas.addEventListener("pointerup", endOrbitDrag);
+    canvas.addEventListener("pointercancel", endOrbitDrag);
+    canvas.addEventListener("dblclick", onCanvasDoubleClick);
+
     const updateLabels = (progress: number, width: number, height: number) => {
       if (!parts) return;
       for (const node of labelNodes) {
@@ -249,14 +331,47 @@ export default function AnatomyWatch({
       raf = window.requestAnimationFrame(tick);
       if (destroyed || !parts || !root || !timeline) return;
 
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      lastFrame = now;
+
       // Subtle mechanical life in the balance wheel; everything else is scroll-driven.
       parts.objects.balanceWheel.rotation.z =
         parts.rest.balanceWheel.rotation.z + Math.sin(now * 0.0062) * 0.62;
 
       if (!visible || !pageVisible) return;
 
-      root.rotation.set(rig.rootX, rig.rootY, rig.rootZ);
-      applyCameraRig(camera, rig);
+      // Live sweeping second hand (one quiet clockwise turn per minute),
+      // composed on top of the angle the timeline writes to `parts.drive.secondHandZ`.
+      sweep = (sweep - dt * ((Math.PI * 2) / 60) + Math.PI * 2) % (Math.PI * 2);
+      parts.objects.secondHand.rotation.z = parts.drive.secondHandZ + sweep;
+
+      // Smooth the free-look orbit and let it coast after release.
+      if (!drag && (orbit.vYaw !== 0 || orbit.vPitch !== 0)) {
+        orbit.tYaw = clamp(orbit.tYaw + orbit.vYaw * dt, -ORBIT_YAW_LIMIT, ORBIT_YAW_LIMIT);
+        orbit.tPitch = clamp(orbit.tPitch + orbit.vPitch * dt, ORBIT_PITCH_MIN, ORBIT_PITCH_MAX);
+        const decay = Math.exp(-dt * 3.4);
+        orbit.vYaw *= decay;
+        orbit.vPitch *= decay;
+        if (Math.abs(orbit.vYaw) < 0.05) orbit.vYaw = 0;
+        if (Math.abs(orbit.vPitch) < 0.05) orbit.vPitch = 0;
+      }
+      const orbitEase = 1 - Math.exp(-dt * 14);
+      orbit.yaw += (orbit.tYaw - orbit.yaw) * orbitEase;
+      orbit.pitch += (orbit.tPitch - orbit.pitch) * orbitEase;
+
+      // Calm idle drift so the model never looks frozen between scroll steps.
+      root.rotation.set(
+        rig.rootX + Math.sin(now * 0.00031) * 0.012,
+        rig.rootY + Math.sin(now * 0.00042) * 0.05,
+        rig.rootZ
+      );
+      viewRig.yaw = rig.yaw + orbit.yaw;
+      viewRig.pitch = rig.pitch + orbit.pitch;
+      viewRig.radius = rig.radius;
+      viewRig.targetX = rig.targetX;
+      viewRig.targetY = rig.targetY;
+      viewRig.targetZ = rig.targetZ;
+      applyCameraRig(camera, viewRig);
       camera.updateMatrixWorld(true);
       renderer.render(scene, camera);
 
@@ -370,6 +485,12 @@ export default function AnatomyWatch({
       intersectionObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("pointerdown", onCanvasPointerDown);
+      canvas.removeEventListener("pointermove", onCanvasPointerMove);
+      canvas.removeEventListener("pointerup", endOrbitDrag);
+      canvas.removeEventListener("pointercancel", endOrbitDrag);
+      canvas.removeEventListener("dblclick", onCanvasDoubleClick);
+      wrap.classList.remove("is-dragging");
       gsapContext?.revert();
       scrollTrigger?.kill();
       timeline?.kill();
@@ -389,7 +510,7 @@ export default function AnatomyWatch({
       data-ready={phase === "ready" ? "true" : "false"}
       data-phase={phase}
       role="img"
-      aria-label="Real-time 3D model of a mechanical watch. As you scroll, its crystal, bezel, crown, dial, hands, movement, caseback and bracelet separate, then come together again."
+      aria-label="Real-time 3D model of a mechanical watch. As you scroll, its crystal, bezel, crown, dial, hands, movement, caseback and bracelet separate, then come together again. Drag to turn the model."
     >
       <canvas ref={canvasRef} className="watch-canvas" aria-hidden="true" />
       <WatchPartLabels

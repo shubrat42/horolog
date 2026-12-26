@@ -128,17 +128,24 @@ export function buildWatchTimeline(
     pos(key, "z", offsets[key], start, start + 0.28, "power2.inOut");
     const fan = HAND_FAN[key] ?? 0;
     const restRot = parts.rest[key].rotation.z;
+    // The second hand is driven through `parts.drive` so the render loop can
+    // add its live sweeping motion on top of the scripted fan.
+    const second = key === "secondHand";
+    const target: Record<string, number> = second
+      ? (parts.drive as unknown as Record<string, number>)
+      : (parts.objects[key].rotation as unknown as Record<string, number>);
+    const prop = second ? "secondHandZ" : "z";
     at(
-      parts.objects[key].rotation,
-      { z: restRot, immediateRender: false },
-      { z: restRot + fan, duration: 0.3, ease: "power2.inOut", immediateRender: false },
+      target,
+      { [prop]: restRot, immediateRender: false },
+      { [prop]: restRot + fan, duration: 0.3, ease: "power2.inOut", immediateRender: false },
       start + 0.02,
       0.3
     );
     at(
-      parts.objects[key].rotation,
-      { z: restRot + fan, immediateRender: false },
-      { z: restRot, duration: 0.105, ease: "power3.inOut", immediateRender: false },
+      target,
+      { [prop]: restRot + fan, immediateRender: false },
+      { [prop]: restRot, duration: 0.105, ease: "power3.inOut", immediateRender: false },
       0.88,
       0.105
     );

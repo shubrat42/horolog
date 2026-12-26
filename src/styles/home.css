@@ -133,8 +133,9 @@
   width: max-content;
   max-width: 188px;
   padding: 0.36rem 0.55rem 0.4rem;
-  background: rgba(17, 13, 10, 0.66);
-  border: 1px solid rgba(200, 178, 140, 0.18);
+  background: rgba(14, 11, 9, 0.86);
+  border: 1px solid rgba(200, 178, 140, 0.26);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
   transform: translateY(-50%);
@@ -167,7 +168,7 @@
   font-size: 0.74rem;
   font-style: italic;
   line-height: 1.28;
-  color: rgba(244, 240, 232, 0.72);
+  color: rgba(244, 240, 232, 0.82);
 }
 
 /* ---------- Hero ---------- */
@@ -224,6 +225,22 @@
 
 .hero-watch[data-ready="true"] {
   opacity: 1;
+}
+
+/* Grab-to-turn feedback: only while the pointer is over the watch itself. */
+.hero__stage.is-watch-hover,
+.hero__stage.is-watch-hover * {
+  cursor: grab !important;
+}
+
+.hero__stage.is-watch-drag,
+.hero__stage.is-watch-drag * {
+  cursor: grabbing !important;
+}
+
+.hero__stage.is-watch-drag {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .hero-watch__loading {
@@ -713,6 +730,18 @@
 
 .anatomy-watch[data-phase="fallback"] {
   display: none;
+}
+
+/* Drag to look around the model; vertical touch scrolling stays native. */
+.anatomy-watch .watch-canvas {
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.anatomy-watch.is-dragging .watch-canvas {
+  cursor: grabbing;
 }
 
 .anatomy__fig {

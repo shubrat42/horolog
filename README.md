@@ -75,7 +75,7 @@ Sample watches: 12 entries, `HOR-001` to `HOR-012`.
 
 ### Homepage sections
 
-1. **Hero** — "TIMELESS BY DESIGN.", real-time 3D watch, calm idle turn and pointer parallax
+1. **Hero** — "TIMELESS BY DESIGN.", face-on real-time 3D watch you can grab and turn with the mouse
 2. **Introduction** — "A LEGACY IN EVERY DETAIL."
 3. **Anatomy of Time** — "THE ANATOMY OF TIME.", pinned scroll-scrubbed real-time 3D disassembly
 4. **Brands** — "THE NAMES THAT DEFINE TIME." (8 houses)
@@ -106,10 +106,12 @@ No suitable free, login-free third-party watch GLB with true component separatio
 ### 3. Hero scene — `src/components/three/HeroWatch.tsx`
 
 - One assembled watch on a real-time canvas over the hero's existing studio gradient; the campaign typography stays in HTML above it.
-- Calm idle rotation (`sin` drift), gentle pointer parallax on desktop (passive `pointermove`, never captures wheel or touch), and a quietly oscillating balance wheel seen through the caseback.
+- Starts **face-on and upright**: `root.rotation` is zero and the camera sits on the watch axis with no yaw or pitch offset (the camera axis is only shifted sideways so the watch sits right of the headline on desktop; it is centred beneath the type on phones and portrait tablets).
+- Calm idle sway around that centre (about ±7° yaw, ±1° pitch), a small pointer parallax on desktop (passive `pointermove`), and a quietly oscillating balance wheel seen through the caseback.
+- **Grab to turn (desktop, mouse or pen):** press on the watch itself and drag. Horizontal drag turns it, vertical drag tilts it (pitch clamped to ±49°); on release it coasts with inertia and stays where it was left. A raycast against the model decides what counts as the watch, so the grab cursor appears only over the watch, and presses on links or buttons are ignored. The wheel and touch gestures are never captured, so scrolling stays free. Keyboard focus and screen-reader output are unchanged (the canvas is decorative; the poster keeps the alt text).
 - Camera is computed from the canvas aspect: offset to the right of the headline on desktop; centred beneath the type on phones and portrait tablets.
 - DPR capped at 1.75 (desktop) / 1.4 (mobile). Paused when off-screen or tab-hidden via IntersectionObserver and `visibilitychange`.
-- The still poster (`public/images/hero/hero-poster.jpg`, `hero-poster-mobile.jpg`, rendered from the 3D scene) sits underneath until the first frame, and stays as the fallback if 3D cannot run.
+- The still poster (`public/images/hero/photo/hero-poster.jpg`, `hero-poster-mobile.jpg`, rendered face-on from the 3D scene) sits underneath until the first frame, and stays as the fallback if 3D cannot run.
 
 ### 4. Anatomy of Time — `src/components/three/AnatomyWatch.tsx` + `src/lib/three/watchTimeline.ts`
 
@@ -117,7 +119,7 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 
 | Scroll | Stage | What moves |
 | --- | --- | --- |
-| 0–15% | 01 Complete timepiece | Watch root turns slowly; camera starts at a three-quarter angle; calm studio turn |
+| 0–15% | 01 Complete timepiece | Watch root turns slowly; camera starts at a three-quarter angle; calm studio turn; second hand sweeps live |
 | 15–30% | 02 First reveal | Crystal lifts (12–52%), bezel rises (13–38%), crown draws out (15–33%) |
 | 30–45% | 03 Dial and hands | Dial moves forward (31–54%); hour/minute/second hands separate on their own timings (32/35/38%) and fan apart |
 | 45–65% | 04 Movement | Caseback moves back (44–70%), movement offsets (48–80%), rotor swings open (48–72%), gear train turns (45–85%) |
@@ -126,6 +128,8 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 
 - **ScrollTrigger:** trigger = `#anatomy`, `start: "top top"`, `end: +=4.2 × innerHeight` on desktop (3.2× mobile), `pin: .anatomy__stage`, `pinSpacing: true`, `anticipatePin: 1`, `scrub: 0.7` desktop / `0.45` mobile, `invalidateOnRefresh: true`. Refresh runs after mount and after `document.fonts.ready`.
 - **Camera:** orbit keyframes live in `src/lib/three/watchPositions.ts` (yaw, pitch, radius, target). `applyCameraRig()` in `watchEnvironment.ts` converts the rig into a perspective camera pose with mild aspect correction. Mobile uses its own radii, yaw and pitch.
+- **Drag to look around:** press and drag on the canvas (mouse, pen, or a horizontal touch drag) to orbit the camera up to ±70° horizontally and ±26° vertically around the scripted view. Release lets it coast with inertia; double-click resets the free-look orbit. The orbit is added on top of the scripted camera, so scrolling still owns the disassembly. `touch-action: pan-y` keeps vertical touch scrolling native, wheel scrolling is never captured, and the wrapped canvas shows a grab/grabbing cursor.
+- **Live mechanical motion:** the balance wheel keeps oscillating; the second hand sweeps clockwise (one turn per minute) on top of its scripted fan angle, driven through `parts.drive.secondHandZ` so scroll scrubbing stays exact; and the whole watch drifts gently (±3° yaw) so it never looks frozen between scroll steps.
 - **Exploded offsets:** chosen from the model's real dimensions (case radius 2 cm, dial radius 1.565, bezel opening 1.60), in `EXPLODED_OFFSETS` — desktop and mobile variants.
 - **Labels:** nine HTML labels (case, crystal, crown, bezel, dial, hands, movement, caseback, bracelet) with editorial notes. Their anchors are local points on the moving parts; every frame the scene projects each anchor through the camera to screen pixels and writes transform/opacity to `[data-watch-label]` nodes, so React never re-renders during scroll. Each label has a progress window (at most two visible at once), and the projection code flips a caption chip to the other side of its anchor or clamps it vertically when it would leave the canvas. Labels are hidden at ≤900 px (and portrait tablets), where a live caption card replaces them.
 - **Editorial overlays:** stage kicker/title/description, six-step stage list with active highlight, a scrub progress rail driven by the `--anatomy-progress` CSS variable, figure note, live hint, and an accessible hidden component list. All copy lives in `src/config/store.ts` (`home.anatomy`) and is generic/educational — no invented model specifications.
@@ -135,7 +139,7 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 
 - `src/hooks/useDisplayMode.ts` resolves `desktop` / `mobile` (≤767 px) / `reduced` (prefers-reduced-motion) after mount.
 - **Desktop:** hero watch right of the headline; anatomy two-column with anchored labels and stage list.
-- **Mobile:** full-screen hero with centred watch, stacked scrim and full-width CTAs; anatomy uses mobile camera radii, lower DPR cap (1.4), square canvas above a caption card and progress rail; native touch scrolling, no touch handlers attached.
+- **Mobile:** full-screen hero with a centred, face-on watch, stacked scrim and full-width CTAs (no grab on touch — the page scrolls freely); anatomy uses mobile camera radii, lower DPR cap (1.4), square canvas above a caption card and progress rail; vertical touch scrolling stays native, while a horizontal drag on the anatomy canvas turns the model.
 - **Portrait tablets (768–1024 px portrait):** hero uses a centred camera and stacked layout; anatomy uses the caption layout.
 - Videos, image sequences and CSS 3D are not used for the watch. Other homepage sections use photography and light ScrollReveal/CSS transitions only.
 
@@ -145,7 +149,7 @@ One GSAP timeline (`paused: true`, explicit `fromTo` tweens throughout so every 
 - **Model fetch/parse error, renderer/context creation failure or `webglcontextlost`:** the scene calls `onFallback` (context creation is wrapped in try/catch, so a refused WebGL context cannot crash the page); the hero keeps its poster and the anatomy section switches to the same static presentation (and removes the pin). No empty black canvas is ever shown.
 - **`prefers-reduced-motion: reduce`:** no canvases, no GSAP/ScrollTrigger pin and no watch mounts at all; hero poster + static exploded anatomy poster with legend and explanatory note.
 - Loading states: a quiet "Preparing the timepiece" indicator with download progress sits over the poster while the GLB downloads.
-- Fallback and loading posters are stills rendered from this project's own 3D scene (`hero-poster.jpg` 1600×1000, `hero-poster-mobile.jpg` 546×1181, `anatomy-poster.jpg` 1200×1200 assembled, `anatomy-exploded.jpg` 1200×1200 exploded).
+- Fallback and loading posters are stills rendered from this project's own 3D scene (`hero/photo/hero-poster.jpg` 1600×1000 and `hero/photo/hero-poster-mobile.jpg` 546×1181 in the new face-on pose, `anatomy-poster.jpg` 1200×1200 assembled, `anatomy-exploded.jpg` 1200×1200 exploded).
 
 ### 7. Performance notes
 
@@ -224,7 +228,7 @@ Public image layout:
 ```
 public/models/horolog-watch.glb                                 original 3D watch (generated)
 public/images/
-  hero/hero-poster.jpg (1600×1000), hero-poster-mobile.jpg (546×1181)     stills from the 3D hero
+  hero/photo/hero-poster.jpg (1600×1000), hero-poster-mobile.jpg (546×1181)   face-on stills from the 3D hero
   anatomy/anatomy-poster.jpg (1200×1200 assembled), anatomy-exploded.jpg (1200×1200 exploded)
   editorial/photo/intro.jpg (900×1200), photo/boutique.jpg (1248×832)      real photographs
   collections/photo/the-classics.jpg, modern-icons.jpg, everyday-elegance.jpg  (900×1200, real photographs)
@@ -262,7 +266,7 @@ To go live, add a server action or API route (e.g. `src/app/api/enquiry/route.ts
 
 ### 7. SEO and metadata
 
-- `src/app/layout.tsx` sets `metadataBase` from `storeConfig.siteUrl`, title template, description, Open Graph and Twitter defaults. The OG/Twitter image is the 3D hero still (`/images/hero/hero-poster.jpg`, 1600×1000).
+- `src/app/layout.tsx` sets `metadataBase` from `storeConfig.siteUrl`, title template, description, Open Graph and Twitter defaults. The OG/Twitter image is the 3D hero still (`/images/hero/photo/hero-poster.jpg`, 1600×1000).
 - `src/app/sitemap.ts` builds URLs for all static, brand, collection and product pages from `storeConfig.siteUrl`.
 - `src/app/robots.ts` and `src/app/icon.svg` are already generated.
 - Per-page metadata lives in each route's `page.tsx` (product/brand/collection pages derive titles and descriptions from sample data).
@@ -328,7 +332,7 @@ GSAP and ScrollTrigger are loaded only in the browser via dynamic `import()` in 
 
 ### Captured 3D stills
 
-`public/images/hero/hero-poster*.jpg`, `public/images/anatomy/anatomy-*.jpg`, the four `public/images/craft/photo/*.jpg` stills and `public/images/collections/photo/automatic-masterpieces.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model. They are not photographs and carry no third-party licence obligations.
+`public/images/hero/photo/hero-poster*.jpg`, `public/images/anatomy/anatomy-*.jpg`, the four `public/images/craft/photo/*.jpg` stills and `public/images/collections/photo/automatic-masterpieces.jpg` are stills captured from this project's own runtime WebGL scene and contain the same original model. They are not photographs and carry no third-party licence obligations.
 
 ### Photography credits
 
@@ -378,6 +382,11 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 - **Reduced motion (`prefers-reduced-motion: reduce`):** zero canvases, no `.hero-watch` / `.anatomy-watch`, no pin spacer; hero poster visible; anatomy shows the exploded poster, note and nine-item legend.
 - **WebGL unavailable (mocked `getContext("webgl2") → null`):** hero phase becomes `fallback`, anatomy renders `anatomy--static anatomy--fallback` with the exploded poster and legend, no pin, no console errors.
 - **GLB blocked (request aborted):** hero phase becomes `fallback`, anatomy switches to the static exploded poster + legend with no pin.
+- **Hero face-on pose (production build, headless Chrome):** the watch starts upright and face-on at 1440×900, 1280×800, 1024×768 and 390×844; reviewed via screenshots — no overlap with the headline or supporting copy, no horizontal overflow (`scrollWidth` equals the viewport). Narrow desktop windows (< 1.45 aspect) use the smaller, further-right camera.
+- **Hero grab-to-turn (1440×900, mouse):** hovering the watch adds `is-watch-hover` and `cursor: grab` to `.hero__stage`; press + drag adds `is-watch-drag` with `cursor: grabbing`, and screenshots before/after a 180 px rightward drag show the watch turned well past the side; on release both classes clear and the watch coasts. The hero CTA still navigates to `/watches` after the change, and scrolling is never captured (wheel untouched; no touch handlers).
+- **Anatomy polish (1440×900):** two screenshots 13.5 s apart at progress 0 show the second hand moved about 78° clockwise (6°/s, one turn per minute). Dragging on the canvas at progress 0 and at 0.75 adds `is-dragging` and orbits the camera (screenshots reviewed); page scroll position and `--anatomy-progress` stayed at 0.7500 during and after the drag. Double-click resets the free-look orbit (screenshots reviewed). Label chips were reviewed at 0.2, 0.55 and 0.75 with the stronger backdrop.
+- **Hero posters:** regenerated face-on from the 3D scene at 1600×1000 and 546×1181 with a temporary internal route (`/poster-studio`, deleted after capture) and written to `public/images/hero/photo/`; the old root hero posters were removed and the OG/Twitter image path in `layout.tsx` now points to the new file (HTTP 200).
+- **Mobile anatomy (390×844):** loads live with the caption card (`01 / 06`) and progress rail; `touch-action: pan-y` keeps vertical scrolling native while a horizontal drag turns the model (the touch drag itself was not exercised on a physical device).
 - **Posters:** regenerated from the running 3D scene via `preserveDrawingBuffer`, composited over the stage gradients and saved at 1600×1000, 546×1181, 1200×1200 and 1200×1200.
 - **Craftsmanship and Automatic Masterpieces stills:** re-captured from the 3D watch at 900×1200 (movement close-up with floating dial and bezel, dial three-quarter, crown drawn out, rear bracelet/clasp view, and a diagonal exploded view for the collection card). The four craftsmanship images and the Automatic Masterpieces card were reviewed in the local production build at 1440×900; the old AI crops are no longer used on the site.
 - **Real-watch photographs (local production build, 1440×900):** `/watches` grid (12 cards, 12 “Add to bag” buttons, new `photo/` image URLs), product page gallery (Omega Constellation), homepage introduction, collections row and featured grid, and product cards were screenshotted and reviewed. Credits appear on product, collection and brand pages.
@@ -385,7 +394,7 @@ Verified locally against the production build (`npm run build`, Next.js 16.5.3, 
 - **Demo checkout:** submitting the empty form showed 7 field errors and moved focus to the first invalid field; a filled form placed a demo order (reference `HOR-PZCOW5`, total ₹33,20,000, 2 lines), cleared the bag (`Open bag, empty`), showed “THANK YOU, ASHA.” and stored only the order summary (reference, time, total, item count) in `localStorage`. No network request is made and no payment fields exist. No console errors were logged in the flows run on this build.
 - **Other routes and interactions** (from the earlier build, code unchanged unless noted above): all routes including `/checkout` generated; catalogue filters/sort/search, product gallery, enquiry form validation, search overlay, mobile menu dialog and 404 behaviour were verified in earlier passes. `/about`, `/collections`, `/brands` and `/contact` were updated for the new photos and credits but were not individually screenshotted after the change; mobile (390×844) views of the new bag and checkout were not screenshotted either.
 
-**Not checked:** real Safari/Firefox or physical mobile-device rendering, true GPU frame-rate/FPS measurements, Lighthouse/Core Web Vitals, screen-reader passes, formal WCAG audit, or visual review of every one of the 12 product pages. Headless Chrome uses software rendering, so the 3D frame rate on real hardware was not measured.
+**Not checked:** real Safari/Firefox or physical mobile-device rendering (including touch-drag orbit on a real touch screen), true GPU frame-rate/FPS measurements, Lighthouse/Core Web Vitals, screen-reader passes, formal WCAG audit, or visual review of every one of the 12 product pages. Headless Chrome uses software rendering, so the 3D frame rate on real hardware was not measured.
 
 ---
 

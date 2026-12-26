@@ -62,6 +62,11 @@ export interface WatchParts {
   objects: Record<WatchPartKey, THREE.Object3D>;
   rest: Record<WatchPartKey, RestTransform>;
   gears: WatchGear[];
+  /** Values animated by the timeline and composed by the render loop. */
+  drive: {
+    /** Second-hand angle (radians) set by the timeline; the live sweep is added on top. */
+    secondHandZ: number;
+  };
 }
 
 /** Mutable camera orbit state. GSAP animates these numbers; the render loop

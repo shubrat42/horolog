@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     description: storeConfig.description,
     images: [
       {
-        url: "/images/hero/hero-poster.jpg",
+        url: "/images/hero/photo/hero-poster.jpg",
         width: 1600,
         height: 1000,
         alt: "A concept mechanical watch with a fluted champagne-gold bezel, charcoal dial and steel bracelet on a dark studio background — HOROLOG.",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${storeConfig.storeName} — ${storeConfig.tagline}`,
     description: storeConfig.description,
-    images: ["/images/hero/hero-poster.jpg"],
+    images: ["/images/hero/photo/hero-poster.jpg"],
   },
 };
 

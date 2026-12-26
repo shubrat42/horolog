@@ -57,7 +57,11 @@ export function createWatchParts(root: THREE.Group): WatchParts {
     });
   }
 
-  return { root, objects, rest, gears };
+  const drive = {
+    secondHandZ: rest.secondHand.rotation.z,
+  };
+
+  return { root, objects, rest, gears, drive };
 }
 
 /** Returns every part to its assembled pose and zeroes the gear offsets. */
@@ -68,6 +72,7 @@ export function resetWatchParts(parts: WatchParts): void {
     object.position.copy(base.position);
     object.rotation.copy(base.rotation);
   }
+  parts.drive.secondHandZ = parts.rest.secondHand.rotation.z;
   for (const gear of parts.gears) {
     gear.object.rotation.copy(gear.restRotation);
   }
