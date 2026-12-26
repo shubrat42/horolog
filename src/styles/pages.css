@@ -44,36 +44,6 @@
   color: var(--muted);
 }
 
-.placeholder-block {
-  margin-top: 1.8rem;
-  padding: 1.15rem 1.25rem;
-  border-left: 1px solid var(--gold);
-  background: var(--ivory-deep);
-}
-
-.placeholder-block .label-meta {
-  display: block;
-  margin-bottom: 0.65rem;
-  color: var(--gold-deep);
-}
-
-.placeholder-block p {
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-  font-style: italic;
-  line-height: 1.45;
-  color: #37322c;
-}
-
-.placeholder-block .placeholder-block__hint {
-  margin-top: 0.65rem;
-  font-family: var(--font-body);
-  font-size: 0.68rem;
-  font-style: normal;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
 .about-story__gallery {
   display: grid;
   grid-template-columns: 1.5fr 1fr;

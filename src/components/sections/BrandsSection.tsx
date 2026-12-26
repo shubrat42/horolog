@@ -35,9 +35,8 @@ export default function BrandsSection() {
 
         <div className="brands-section__foot">
           <p className="demo-note demo-note--light">
-            Brand names identify the watchmakers shown in this demo catalogue.
-            Photographs show real watches, including logos printed on the dials.
-            No manufacturer partnership, authorisation or endorsement is implied.
+            Eight houses, each with a distinct idea of precision. Begin with
+            the name you know, then follow the design story behind it.
           </p>
           <Button href="/brands" variant="outline-dark" icon>
             Explore all brands

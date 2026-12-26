@@ -83,6 +83,7 @@
 }
 
 .watch-label {
+  --leader: clamp(20px, 2.6vw, 42px);
   position: absolute;
   left: 0;
   top: 0;
@@ -106,7 +107,6 @@
 }
 
 .watch-label__line {
-  --leader: clamp(20px, 2.6vw, 42px);
   position: absolute;
   top: 0;
   width: var(--leader);
@@ -123,15 +123,32 @@
   background: linear-gradient(270deg, rgba(200, 178, 140, 0.9), rgba(200, 178, 140, 0.12));
 }
 
+.watch-label--top .watch-label__line,
+.watch-label--bottom .watch-label__line {
+  left: 0;
+  right: auto;
+  width: 1px;
+  height: var(--leader);
+}
+
+.watch-label--top .watch-label__line {
+  background: linear-gradient(0deg, rgba(200, 178, 140, 0.9), rgba(200, 178, 140, 0.12));
+  transform: translate(-50%, calc(-100% - 3px));
+}
+
+.watch-label--bottom .watch-label__line {
+  background: linear-gradient(180deg, rgba(200, 178, 140, 0.9), rgba(200, 178, 140, 0.12));
+  transform: translate(-50%, 3px);
+}
+
 .watch-label__text {
-  --leader: clamp(20px, 2.6vw, 42px);
   position: absolute;
   top: 0;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   width: max-content;
-  max-width: 188px;
+  max-width: 172px;
   padding: 0.36rem 0.55rem 0.4rem;
   background: rgba(14, 11, 9, 0.86);
   border: 1px solid rgba(200, 178, 140, 0.26);
@@ -151,6 +168,24 @@
   right: calc(var(--leader) + 15px);
   align-items: flex-end;
   text-align: right;
+}
+
+.watch-label--top .watch-label__text,
+.watch-label--bottom .watch-label__text {
+  left: 0;
+  right: auto;
+  align-items: center;
+  text-align: center;
+  transform: translateX(calc(-50% + var(--chip-shift, 0px)));
+}
+
+.watch-label--top .watch-label__text {
+  top: auto;
+  bottom: calc(var(--leader) + 15px);
+}
+
+.watch-label--bottom .watch-label__text {
+  top: calc(var(--leader) + 15px);
 }
 
 .watch-label__name {

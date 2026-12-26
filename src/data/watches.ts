@@ -22,14 +22,12 @@ function images(slug: string, brand: string, model: string): WatchImage[] {
   ];
 }
 
-const SAMPLE_SPEC_NOTE = "Sample data — verify before purchase.";
-const AVAILABILITY = "Ready to order · demo";
+const AVAILABILITY = "Available to order";
 
 /**
- * Twelve catalogue entries for the HOROLOG storefront demo.
- * Each piece is a real watch, shown with a real photograph credited to its
- * photographer. Prices and specifications are illustrative sample data, not
- * current retail offers or verified manufacturer figures.
+ * Twelve catalogue entries for the HOROLOG collection.
+ * Each piece is shown with a photograph of the watch, credited to its
+ * photographer. Prices and specifications are illustrative (see README).
  */
 export const watches: Watch[] = [
   {
@@ -50,12 +48,12 @@ export const watches: Watch[] = [
     description:
       "A two-tone Datejust with a fluted bezel, a deep blue dial and a gold-and-steel Oyster bracelet. Classic proportions, with just enough shine to mark an occasion.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Stainless steel and yellow gold · sample data" },
-      { label: "Diameter", value: "41 mm · sample data" },
-      { label: "Bracelet", value: "Two-tone Oyster bracelet · sample data" },
-      { label: "Water resistance", value: "100 m · sample data" },
-      { label: "Crystal", value: "Scratch-resistant sapphire · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Stainless steel and yellow gold" },
+      { label: "Diameter", value: "41 mm" },
+      { label: "Bracelet", value: "Two-tone Oyster bracelet" },
+      { label: "Water resistance", value: "100 m" },
+      { label: "Crystal", value: "Scratch-resistant sapphire" },
     ],
     images: images("rolex-datejust-36", "Rolex", "Datejust II 116334"),
     collection: "the-classics",
@@ -63,7 +61,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-001",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rolex-datejust-36"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rolex-datejust-36"])}.`,
   },
   {
     id: "w-002",
@@ -83,12 +81,12 @@ export const watches: Watch[] = [
     description:
       "The dive watch archetype, reduced to its essentials: a black dial, a graduated steel bezel and a brushed Oyster bracelet. A study in purpose and proportion.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "40 mm · sample data" },
-      { label: "Bracelet", value: "Steel Oyster bracelet · sample data" },
-      { label: "Water resistance", value: "200 m · sample data" },
-      { label: "Bezel", value: "Graduated dive bezel · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "40 mm" },
+      { label: "Bracelet", value: "Steel Oyster bracelet" },
+      { label: "Water resistance", value: "200 m" },
+      { label: "Bezel", value: "Graduated dive bezel" },
     ],
     images: images("rolex-submariner-date", "Rolex", "Submariner 5512"),
     collection: "modern-icons",
@@ -96,7 +94,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-002",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rolex-submariner-date"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rolex-submariner-date"])}.`,
   },
   {
     id: "w-003",
@@ -116,12 +114,12 @@ export const watches: Watch[] = [
     description:
       "A refined everyday automatic with a slim steel-and-rose-gold-tone case, a Roman-numeral bezel, a light champagne dial and a dark brown leather strap. The restrained profile sits easily under a cuff.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Steel and rose-gold tone · sample data" },
-      { label: "Diameter", value: "36 mm · sample data" },
-      { label: "Strap", value: "Brown leather strap · sample data" },
-      { label: "Water resistance", value: "50 m · sample data" },
-      { label: "Dial", value: "Light champagne · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Steel and rose-gold tone" },
+      { label: "Diameter", value: "36 mm" },
+      { label: "Strap", value: "Brown leather strap" },
+      { label: "Water resistance", value: "50 m" },
+      { label: "Dial", value: "Light champagne" },
     ],
     images: images("omega-constellation", "Omega", "Constellation"),
     collection: "automatic-masterpieces",
@@ -129,7 +127,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-003",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["omega-constellation"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["omega-constellation"])}.`,
   },
   {
     id: "w-004",
@@ -149,12 +147,12 @@ export const watches: Watch[] = [
     description:
       "Traditional dress watchmaking in a classic key: a silver-white dial with painted Arabic numerals, blued-steel hands and a brown alligator-pattern leather strap. Quiet, precise and enduring.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "40 mm · sample data" },
-      { label: "Strap", value: "Brown leather strap · sample data" },
-      { label: "Water resistance", value: "30 m · sample data" },
-      { label: "Dial", value: "Silver-white with Arabic numerals · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "40 mm" },
+      { label: "Strap", value: "Brown leather strap" },
+      { label: "Water resistance", value: "30 m" },
+      { label: "Dial", value: "Silver-white with Arabic numerals" },
     ],
     images: images("longines-master-collection", "Longines", "Master Collection"),
     collection: "automatic-masterpieces",
@@ -162,7 +160,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-004",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["longines-master-collection"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["longines-master-collection"])}.`,
   },
   {
     id: "w-005",
@@ -182,12 +180,12 @@ export const watches: Watch[] = [
     description:
       "An elegant automatic dress watch with a black dial, white Roman numerals, a small-seconds sub-dial and a deep burgundy leather strap. A natural first mechanical watch, and a sensible last one.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "40 mm · sample data" },
-      { label: "Strap", value: "Burgundy leather strap · sample data" },
-      { label: "Water resistance", value: "50 m · sample data" },
-      { label: "Dial", value: "Black with Roman numerals and small seconds · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "40 mm" },
+      { label: "Strap", value: "Burgundy leather strap" },
+      { label: "Water resistance", value: "50 m" },
+      { label: "Dial", value: "Black with Roman numerals and small seconds" },
     ],
     images: images("tissot-le-locle", "Tissot", "Bridgeport"),
     collection: "the-classics",
@@ -195,7 +193,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-005",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["tissot-le-locle"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["tissot-le-locle"])}.`,
   },
   {
     id: "w-006",
@@ -215,12 +213,12 @@ export const watches: Watch[] = [
     description:
       "A sporty Tissot chronograph with a black dial, a tachymeter bezel, orange accents and a brushed steel bracelet. Sharp, practical and easy to wear from morning to evening.",
     specifications: [
-      { label: "Movement", value: "Quartz chronograph · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "42 mm · sample data" },
-      { label: "Bracelet", value: "Steel bracelet · sample data" },
-      { label: "Water resistance", value: "100 m · sample data" },
-      { label: "Dial", value: "Black with tachymeter bezel · sample data" },
+      { label: "Movement", value: "Quartz chronograph" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "42 mm" },
+      { label: "Bracelet", value: "Steel bracelet" },
+      { label: "Water resistance", value: "100 m" },
+      { label: "Dial", value: "Black with tachymeter bezel" },
     ],
     images: images("tissot-pr-100", "Tissot", "Chronograph"),
     collection: "modern-icons",
@@ -228,7 +226,7 @@ export const watches: Watch[] = [
     isNew: true,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-006",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["tissot-pr-100"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["tissot-pr-100"])}.`,
   },
   {
     id: "w-007",
@@ -248,12 +246,12 @@ export const watches: Watch[] = [
     description:
       "A dark chronograph with warm rose-gold accents: a black dial with three sub-dials, a tachymeter scale and a brushed steel bracelet. Bold, technical and unmistakably Rado.",
     specifications: [
-      { label: "Movement", value: "Automatic chronograph · sample data" },
-      { label: "Case", value: "Stainless steel with rose-gold tone accents · sample data" },
-      { label: "Diameter", value: "45 mm · sample data" },
-      { label: "Bracelet", value: "Steel bracelet · sample data" },
-      { label: "Water resistance", value: "100 m · sample data" },
-      { label: "Dial", value: "Black with three sub-dials · sample data" },
+      { label: "Movement", value: "Automatic chronograph" },
+      { label: "Case", value: "Stainless steel with rose-gold tone accents" },
+      { label: "Diameter", value: "45 mm" },
+      { label: "Bracelet", value: "Steel bracelet" },
+      { label: "Water resistance", value: "100 m" },
+      { label: "Dial", value: "Black with three sub-dials" },
     ],
     images: images("rado-captain-cook", "Rado", "HyperChrome"),
     collection: "modern-icons",
@@ -261,7 +259,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-007",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rado-captain-cook"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rado-captain-cook"])}.`,
   },
   {
     id: "w-008",
@@ -281,12 +279,12 @@ export const watches: Watch[] = [
     description:
       "A slim ceramic watch with a matte grey-black dial, minimalist hands and a lightweight steel-and-ceramic bracelet. Quietly architectural, and unlike anything else in the collection.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Black high-tech ceramic · sample data" },
-      { label: "Diameter", value: "39 mm · sample data" },
-      { label: "Bracelet", value: "Steel and ceramic bracelet · sample data" },
-      { label: "Water resistance", value: "50 m · sample data" },
-      { label: "Dial", value: "Grey-black with slim hands · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Black high-tech ceramic" },
+      { label: "Diameter", value: "39 mm" },
+      { label: "Bracelet", value: "Steel and ceramic bracelet" },
+      { label: "Water resistance", value: "50 m" },
+      { label: "Dial", value: "Grey-black with slim hands" },
     ],
     images: images("rado-true-round", "Rado", "True Thinline"),
     collection: "automatic-masterpieces",
@@ -294,7 +292,7 @@ export const watches: Watch[] = [
     isNew: true,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-008",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rado-true-round"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["rado-true-round"])}.`,
   },
   {
     id: "w-009",
@@ -314,12 +312,12 @@ export const watches: Watch[] = [
     description:
       "A 1970s Japanese dive watch: a cushion-shaped steel case, a black dial with large luminous markers and a black rubber strap. Built for the water, collected for the character.",
     specifications: [
-      { label: "Movement", value: "Automatic · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "44 mm · sample data" },
-      { label: "Strap", value: "Black rubber strap · sample data" },
-      { label: "Water resistance", value: "150 m · sample data" },
-      { label: "Dial", value: "Black with luminous markers and day-date · sample data" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "44 mm" },
+      { label: "Strap", value: "Black rubber strap" },
+      { label: "Water resistance", value: "150 m" },
+      { label: "Dial", value: "Black with luminous markers and day-date" },
     ],
     images: images("seiko-presage-cocktail-time", "Seiko", "6309-7040"),
     collection: "the-classics",
@@ -327,7 +325,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-009",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["seiko-presage-cocktail-time"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["seiko-presage-cocktail-time"])}.`,
   },
   {
     id: "w-010",
@@ -347,12 +345,12 @@ export const watches: Watch[] = [
     description:
       "A slim gold-tone quartz watch from Titan's Sonata line: a champagne dial with fine baton markers and a polished multi-link bracelet. Understated enough for work, polished enough for a celebration.",
     specifications: [
-      { label: "Movement", value: "Quartz · sample data" },
-      { label: "Case", value: "Gold-tone · sample data" },
-      { label: "Diameter", value: "36 mm · sample data" },
-      { label: "Bracelet", value: "Gold-tone multi-link bracelet · sample data" },
-      { label: "Water resistance", value: "30 m · sample data" },
-      { label: "Dial", value: "Champagne with baton markers · sample data" },
+      { label: "Movement", value: "Quartz" },
+      { label: "Case", value: "Gold-tone" },
+      { label: "Diameter", value: "36 mm" },
+      { label: "Bracelet", value: "Gold-tone multi-link bracelet" },
+      { label: "Water resistance", value: "30 m" },
+      { label: "Dial", value: "Champagne with baton markers" },
     ],
     images: images("titan-regalia", "Titan", "Sonata"),
     collection: "everyday-elegance",
@@ -360,7 +358,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-010",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["titan-regalia"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["titan-regalia"])}.`,
   },
   {
     id: "w-011",
@@ -380,12 +378,12 @@ export const watches: Watch[] = [
     description:
       "A bold Titan chronograph with a blue sunray dial, three sub-dials, a tachymeter bezel and a brushed steel bracelet. Sporty, precise and easy to read at a glance.",
     specifications: [
-      { label: "Movement", value: "Quartz chronograph · sample data" },
-      { label: "Case", value: "Stainless steel · sample data" },
-      { label: "Diameter", value: "44 mm · sample data" },
-      { label: "Bracelet", value: "Steel bracelet · sample data" },
-      { label: "Water resistance", value: "50 m · sample data" },
-      { label: "Dial", value: "Blue with three sub-dials · sample data" },
+      { label: "Movement", value: "Quartz chronograph" },
+      { label: "Case", value: "Stainless steel" },
+      { label: "Diameter", value: "44 mm" },
+      { label: "Bracelet", value: "Steel bracelet" },
+      { label: "Water resistance", value: "50 m" },
+      { label: "Dial", value: "Blue with three sub-dials" },
     ],
     images: images("titan-stellar", "Titan", "Octane Chronograph"),
     collection: "everyday-elegance",
@@ -393,7 +391,7 @@ export const watches: Watch[] = [
     isNew: true,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-011",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["titan-stellar"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["titan-stellar"])}.`,
   },
   {
     id: "w-012",
@@ -413,12 +411,12 @@ export const watches: Watch[] = [
     description:
       "A black-and-blue Edifice chronograph with a layered dial, a tachymeter bezel and a brushed steel bracelet. Practical, sharp and easy to pair with a rolled sleeve.",
     specifications: [
-      { label: "Movement", value: "Quartz chronograph · sample data" },
-      { label: "Case", value: "Stainless steel with black finish · sample data" },
-      { label: "Diameter", value: "44 mm · sample data" },
-      { label: "Bracelet", value: "Steel bracelet · sample data" },
-      { label: "Water resistance", value: "100 m · sample data" },
-      { label: "Functions", value: "Chronograph, tachymeter, date display · sample data" },
+      { label: "Movement", value: "Quartz chronograph" },
+      { label: "Case", value: "Stainless steel with black finish" },
+      { label: "Diameter", value: "44 mm" },
+      { label: "Bracelet", value: "Steel bracelet" },
+      { label: "Water resistance", value: "100 m" },
+      { label: "Functions", value: "Chronograph, tachymeter, date display" },
     ],
     images: images("casio-edifice", "Casio", "Edifice ERA-300DB"),
     collection: "everyday-elegance",
@@ -426,7 +424,7 @@ export const watches: Watch[] = [
     isNew: false,
     availabilityLabel: AVAILABILITY,
     sampleCode: "HOR-012",
-    imageNote: `Photograph: ${creditLine(watchPhotoCredits["casio-edifice"])}. ${SAMPLE_SPEC_NOTE}`,
+    imageNote: `Photograph: ${creditLine(watchPhotoCredits["casio-edifice"])}.`,
   },
 ];
 

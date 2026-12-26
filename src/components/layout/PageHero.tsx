@@ -12,14 +12,12 @@ export default function PageHero({
   title,
   intro,
   crumbs,
-  note,
   children,
 }: {
   eyebrow: string;
   title: ReactNode;
   intro: ReactNode;
   crumbs?: Crumb[];
-  note?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -61,8 +59,6 @@ export default function PageHero({
             {children}
           </div>
         </div>
-
-        {note ? <div className="page-hero__note demo-note">{note}</div> : null}
       </Container>
     </header>
   );

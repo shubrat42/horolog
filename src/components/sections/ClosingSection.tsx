@@ -13,7 +13,7 @@ export default function ClosingSection() {
     <section className="closing" aria-labelledby="closing-title">
       <div className="closing__bg" aria-hidden="true">
         <Image
-          src="/images/editorial/photo/boutique.jpg"
+          src="/images/hero/photo/hero-poster.jpg"
           alt=""
           fill
           sizes="100vw"
@@ -80,10 +80,6 @@ export default function ClosingSection() {
             </p>
           </div>
         </div>
-
-        <p className="closing__placeholder-note">
-          Contact details shown are placeholders for this concept showcase.
-        </p>
       </div>
     </section>
   );

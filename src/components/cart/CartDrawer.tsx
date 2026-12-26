@@ -106,10 +106,7 @@ export default function CartDrawer() {
                     >
                       {watch.model}
                     </Link>
-                    <p className="cart-item__price">
-                      {formatINR(watch.price)}
-                      <span className="cart-item__price-note">sample price</span>
-                    </p>
+                    <p className="cart-item__price">{formatINR(watch.price)}</p>
 
                     <div className="cart-item__row">
                       <QuantityStepper
@@ -142,8 +139,8 @@ export default function CartDrawer() {
                 <strong>{formatINR(subtotal)}</strong>
               </div>
               <p className="cart-drawer__note">
-                Sample prices · demo checkout only. No payment is taken and no
-                order is shipped.
+                Complimentary insured delivery · 14-day returns. Payment is
+                confirmed personally by our concierge team.
               </p>
               <Link
                 href="/checkout"

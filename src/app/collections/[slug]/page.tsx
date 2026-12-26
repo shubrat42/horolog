@@ -58,10 +58,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           { label: "Collections", href: "/collections" },
           { label: collection.name },
         ]}
-        note={storeConfig.shortDemoNotice}
       >
         <p className="page-hero__meta">
-          {pieces.length} sample {pieces.length === 1 ? "piece" : "pieces"} · {collection.mood}
+          {pieces.length} {pieces.length === 1 ? "piece" : "pieces"} · {collection.mood}
         </p>
       </PageHero>
 
@@ -101,8 +100,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
               </h2>
             </div>
             <p className="catalogue-section__intro">
-              Filter by house, price, movement, category or strap. Every control
-              works on the local sample catalogue.
+              Filter by house, price, movement, category or strap to find the
+              piece that belongs in your collection.
             </p>
           </div>
 

@@ -477,7 +477,7 @@ export default function CatalogueBrowser({
           ) : null}
 
           <p className="filters__note">
-            Filters use the local sample catalogue and update instantly.
+            Every filter updates the grid as you choose it.
           </p>
 
           <button
@@ -522,7 +522,7 @@ export default function CatalogueBrowser({
               <h3>No pieces match these filters.</h3>
               <p>
                 Remove one or two filters, or clear everything and start again
-                with the full sample catalogue.
+                with the full collection.
               </p>
               <button
                 type="button"

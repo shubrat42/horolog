@@ -104,12 +104,11 @@ export default async function BrandPage({ params }: BrandPageProps) {
                   className="brand-hero__img"
                 />
                 <span className="brand-hero__figure-label" aria-hidden="true">
-                  {brand.name} · In the showcase
+                  {brand.name} · In the selection
                 </span>
               </div>
               <figcaption>
-                {heroCredit ? `Photograph: ${creditLine(heroCredit)}. ` : ""}
-                Not an official {brand.name} photograph.
+                {heroCredit ? `Photograph: ${creditLine(heroCredit)}.` : ""}
               </figcaption>
             </figure>
           </div>
@@ -126,19 +125,12 @@ export default async function BrandPage({ params }: BrandPageProps) {
               </h2>
             </div>
             <p className="brand-pieces__intro">
-              {pieces.length} illustrative {pieces.length === 1 ? "concept" : "concepts"} from
-              the HOROLOG sample catalogue. Each is a design study, not an
-              official manufacturer listing.
+              {pieces.length} {pieces.length === 1 ? "piece" : "pieces"} from {brand.name} in the
+              HOROLOG selection, each with its full specification and story.
             </p>
           </div>
 
           <BrandWatches watches={pieces} />
-
-          <p className="demo-note demo-note--light brand-pieces__note">
-            Prices, specifications and availability labels are sample data. Brand
-            names identify the design direction only. No dealership or official
-            partnership is claimed.
-          </p>
         </div>
       </section>
 
@@ -196,13 +188,6 @@ export default async function BrandPage({ params }: BrandPageProps) {
         </section>
       ) : null}
 
-      <div className="container">
-        <p className="demo-note demo-note--light brand-page__disclaimer">
-          {brand.name} is a trademark of its respective owner. It is referenced
-          here only to identify the watchmaking house discussed in this concept
-          demonstration. {storeConfig.shortDemoNotice}
-        </p>
-      </div>
     </>
   );
 }

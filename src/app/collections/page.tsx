@@ -6,13 +6,12 @@ import Button from "@/components/ui/Button";
 import ScrollReveal from "@/components/animations/ScrollReveal";
 import { collections } from "@/data/collections";
 import { getWatchesByCollection } from "@/data/watches";
-import { storeConfig } from "@/config/store";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Collections",
   description:
-    "Explore four curated watch collections — The Classics, Modern Icons, Automatic Masterpieces and Everyday Elegance — in the HOROLOG concept showcase.",
+    "Explore four curated watch collections — The Classics, Modern Icons, Automatic Masterpieces and Everyday Elegance — from HOROLOG.",
 };
 
 export default function CollectionsPage() {
@@ -38,7 +37,6 @@ export default function CollectionsPage() {
           { label: "Home", href: "/" },
           { label: "Collections" },
         ]}
-        note={storeConfig.shortDemoNotice}
       />
 
       <section className="collection-directory section" aria-label="All collections">
@@ -88,7 +86,7 @@ export default function CollectionsPage() {
                   <div className="collection-feature__meta">
                     <span>
                       {pieces.length} {pieces.length === 1 ? "piece" : "pieces"} in this
-                      showcase
+                      collection
                     </span>
                     <span>Curated by HOROLOG</span>
                   </div>
@@ -106,8 +104,8 @@ export default function CollectionsPage() {
 
           <div className="collection-directory__foot">
             <p className="demo-note demo-note--light">
-              Not sure where to begin? Browse the complete sample catalogue and
-              use the filters to follow your own taste.
+              Not sure where to begin? Browse the complete collection and use
+              the filters to follow your own taste.
             </p>
             <Button href="/watches" variant="dark" icon>
               Explore all watches

@@ -35,7 +35,7 @@ export default function AddToCartButton({
   );
 }
 
-/** Product-page purchase controls: quantity, add to bag and a demo "Buy now". */
+/** Product-page purchase controls: quantity, add to bag and "Buy now". */
 export function ProductPurchasePanel({ slug }: { slug: string }) {
   const { addItem } = useCart();
   const router = useRouter();
@@ -70,7 +70,7 @@ export function ProductPurchasePanel({ slug }: { slug: string }) {
         <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
       </button>
       <p className="buy-panel__note">
-        Demo checkout · sample price · no payment is taken.
+        Complimentary insured delivery · 14-day returns.
       </p>
     </div>
   );

@@ -107,8 +107,8 @@ export default function Navigation() {
               <span>Search</span>
             </button>
             <CartButton variant="desktop" />
-            <Link href="/about" className="nav__discover">
-              Discover
+            <Link href="/contact" className="nav__discover">
+              Visit us
             </Link>
           </div>
 

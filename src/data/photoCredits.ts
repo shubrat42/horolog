@@ -7,8 +7,9 @@
  *  - Wikimedia Commons contributors under Creative Commons licences.
  *
  * Images were cropped and resized for the site; no other edits were made.
- * The craftsmanship stills, the Automatic Masterpieces collection image and
- * the hero/anatomy posters are original HOROLOG 3D renders, not photographs.
+ * The craftsmanship stills, the Automatic Masterpieces collection image, the
+ * hero/anatomy posters and the About/Contact/Closing renders are original
+ * HOROLOG 3D renders, not photographs.
  */
 export interface PhotoCredit {
   author: string;
@@ -112,14 +113,6 @@ export const collectionPhotoCredits: Record<string, PhotoCredit> = {
 
 export const editorialPhotoCredits = {
   intro: johnson(37109994990),
-  boutique: {
-    author: "Wikimedia Commons contributor",
-    license: "CC BY-SA 4.0",
-    licenseUrl: CC_BY_SA_4,
-    source: "Wikimedia Commons" as const,
-    sourceUrl:
-      "https://commons.wikimedia.org/wiki/File:Philip_Stein_Group_GmbH_watch_store_23_January_2025_Philippines_interiorH.jpg",
-  } satisfies PhotoCredit,
 };
 
 export function creditLine(credit: PhotoCredit): string {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, Check, Info } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ProductGallery from "@/components/products/ProductGallery";
 import { ProductPurchasePanel } from "@/components/cart/AddToCartButton";
@@ -51,7 +51,15 @@ export default async function WatchPage({ params }: WatchPageProps) {
     ["Case diameter", watch.caseDiameter],
     ["Strap", watch.strapMaterial],
     ["Water resistance", watch.waterResistance],
-    ["Catalogue ref.", `${watch.sampleCode} (sample code)`],
+    ["Reference", watch.sampleCode],
+  ];
+
+  const assurances = [
+    "New and unworn, with box and papers",
+    "Covered by the manufacturer's international warranty",
+    "Complimentary insured delivery across India",
+    "14-day returns on unworn pieces",
+    "Free bracelet sizing and fitting at the boutique",
   ];
 
   return (
@@ -81,8 +89,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
           <div className="pdp__gallery">
             <ProductGallery images={watch.images} title={`${watch.brand} ${modelMain}`} />
             <p className="pdp__gallery-note">
-              Photographs of the real watch, credited to the photographer. Sample
-              catalogue — verify before purchase.
+              Photographs of the watch itself · photographer credited below.
             </p>
           </div>
 
@@ -107,7 +114,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
 
               <div className="pdp__price-row">
                 <span className="pdp__price">{formatINR(watch.price)}</span>
-                <span className="pdp__price-note">Sample price · INR</span>
+                <span className="pdp__price-note">MRP · inclusive of taxes</span>
               </div>
 
               <p className="pdp__desc">{watch.description}</p>
@@ -128,8 +135,8 @@ export default async function WatchPage({ params }: WatchPageProps) {
               </div>
 
               <p className="pdp__checkout-note">
-                Demo checkout only. No payment is taken, no watch is reserved or
-                shipped, and all prices are illustrative sample data.
+                Complimentary insured delivery across India · dispatched in 2–3
+                working days.
               </p>
 
               <dl className="pdp__facts">
@@ -141,10 +148,14 @@ export default async function WatchPage({ params }: WatchPageProps) {
                 ))}
               </dl>
 
-              <p className="pdp__sample-note">
-                Sample data for demonstration. Not verified manufacturer
-                specifications.
-              </p>
+              <ul className="pdp__assurances" aria-label="With every order">
+                {assurances.map((line) => (
+                  <li key={line}>
+                    <Check size={14} strokeWidth={1.7} aria-hidden="true" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
 
               <div className="pdp__notice">
                 <Info size={17} strokeWidth={1.4} aria-hidden="true" />
@@ -173,23 +184,21 @@ export default async function WatchPage({ params }: WatchPageProps) {
       <section className="pdp-specs section" aria-labelledby="pdp-specs-title">
         <div className="container pdp-specs__grid">
           <div className="pdp-specs__lead">
-            <p className="eyebrow">Illustrative specification</p>
+            <p className="eyebrow">The specification</p>
             <h2 id="pdp-specs-title" className="pdp-specs__title display">
               THE DETAILS,
               <br />
               ON PAPER.
             </h2>
             <p className="pdp-specs__note">
-              A real retailer should replace this table with verified
-              manufacturer data and approved product copy before publishing.
+              Full manufacturer documentation is available on request.
             </p>
           </div>
 
           <div className="pdp-specs__table-wrap">
             <table className="spec-table">
               <caption className="sr-only">
-                Illustrative sample specification for {watch.brand} {watch.model}. All
-                values are sample data.
+                Specification for {watch.brand} {watch.model}.
               </caption>
               <tbody>
                 {watch.specifications.map((spec) => (
@@ -199,20 +208,15 @@ export default async function WatchPage({ params }: WatchPageProps) {
                   </tr>
                 ))}
                 <tr>
-                  <th scope="row">Catalogue reference</th>
-                  <td>{watch.sampleCode} · internal sample code</td>
+                  <th scope="row">Reference</th>
+                  <td>{watch.sampleCode}</td>
                 </tr>
                 <tr>
                   <th scope="row">Availability</th>
-                  <td>{watch.availabilityLabel} · not a stock indication</td>
+                  <td>{watch.availabilityLabel}</td>
                 </tr>
               </tbody>
             </table>
-            <p className="pdp-specs__fine">
-              HOROLOG is a concept showcase. It is not affiliated with, authorised
-              by or endorsed by {watch.brand}. The brand name is used only to
-              identify the watchmaking house referenced by this design study.
-            </p>
           </div>
         </div>
       </section>
@@ -221,7 +225,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
         <div className="container">
           <div className="pdp-related__head">
             <div>
-              <p className="eyebrow">Continue the study</p>
+              <p className="eyebrow">Continue exploring</p>
               <h2 id="related-title" className="pdp-related__title display">
                 YOU MAY ALSO CONSIDER.
               </h2>

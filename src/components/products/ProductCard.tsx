@@ -41,10 +41,7 @@ export default function ProductCard({
             </p>
 
             <div className="product-card__foot">
-              <span className="product-card__price">
-                {formatINR(watch.price)}
-                <span className="product-card__price-note">Sample price</span>
-              </span>
+              <span className="product-card__price">{formatINR(watch.price)}</span>
               <span className="product-card__link">
                 View details
                 <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />

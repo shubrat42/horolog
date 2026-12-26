@@ -23,8 +23,8 @@ export default function Footer() {
             <Logo size="large" className="footer__logo" />
             <p className="footer__tagline">{storeConfig.tagline}</p>
             <p className="footer__brand-copy">
-              A concept multi-brand watch retail experience, designed for the
-              Indian market.
+              A house for fine watches in Mumbai — curated pieces, considered
+              advice and quiet service.
             </p>
           </div>
 
@@ -78,7 +78,7 @@ export default function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${social.label} — placeholder profile link (opens in a new tab)`}
+                  aria-label={`${social.label} (opens in a new tab)`}
                 >
                   {social.label}
                   <span aria-hidden="true"> ↗</span>
@@ -92,7 +92,7 @@ export default function Footer() {
         <div className="footer__bottom">
           <p>{storeConfig.demoNotice}</p>
           <p className="footer__copyright">
-            © {year} {storeConfig.storeName}. Concept showcase.
+            © {year} {storeConfig.storeName}. All rights reserved.
           </p>
         </div>
       </div>

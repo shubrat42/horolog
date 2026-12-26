@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Info, ShoppingBag } from "lucide-react";
 import QuantityStepper from "@/components/cart/QuantityStepper";
+import ProductGrid from "@/components/products/ProductGrid";
 import { ORDERS_STORAGE_KEY, useCart } from "@/context/CartContext";
+import { getFeaturedWatches } from "@/data/watches";
 import { formatINR } from "@/lib/utils";
 
 const LAST_ORDER_KEY = "horolog-last-order-v1";
@@ -102,7 +104,7 @@ export default function CheckoutClient() {
   const [order, setOrder] = useState<OrderSnapshot | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Restore the last demo order after a refresh (kept in this tab only).
+  // Restore the last order confirmation after a refresh (kept in this tab only).
   useEffect(() => {
     if (!hydrated || order) return;
     if (items.length > 0) return;
@@ -159,7 +161,7 @@ export default function CheckoutClient() {
       window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(-20)));
       window.localStorage.removeItem("horolog-cart-v1");
     } catch {
-      /* demo only: storage may be blocked */
+      /* storage may be blocked */
     }
     setOrder(snapshot);
     clearCart();
@@ -191,7 +193,7 @@ export default function CheckoutClient() {
     return (
       <section className="checkout" aria-labelledby="order-title">
         <div className="container checkout__confirm">
-          <p className="eyebrow">Demo order placed</p>
+          <p className="eyebrow">Order confirmed</p>
           <h1 id="order-title" className="checkout__title display">
             THANK YOU,
             <br />
@@ -202,9 +204,9 @@ export default function CheckoutClient() {
             <strong>{order.code}</strong>
           </div>
           <p className="checkout__confirm-copy">
-            This was a front-end demonstration. No payment was taken, no watch
-            will be shipped, and the details you typed were not sent or saved
-            anywhere outside this browser tab.
+            Your order is confirmed. Our concierge team will call you within one
+            working day to arrange insured delivery and share a secure payment
+            link.
           </p>
 
           <ul className="checkout__confirm-list">
@@ -223,7 +225,7 @@ export default function CheckoutClient() {
             ))}
           </ul>
           <div className="checkout__confirm-total">
-            <span>Demo total</span>
+            <span>Total</span>
             <strong>{formatINR(order.total)}</strong>
           </div>
 
@@ -264,6 +266,10 @@ export default function CheckoutClient() {
             </Link>
           </div>
         </div>
+        <div className="container checkout__suggest">
+          <p className="eyebrow">A place to begin</p>
+          <ProductGrid watches={getFeaturedWatches().slice(0, 4)} columns={4} />
+        </div>
       </section>
     );
   }
@@ -289,7 +295,7 @@ export default function CheckoutClient() {
 
         <header className="checkout__head">
           <div>
-            <p className="eyebrow">Order review · Demo checkout</p>
+            <p className="eyebrow">Order review</p>
             <h1 id="checkout-title" className="checkout__title display">
               ALMOST
               <br />
@@ -297,9 +303,8 @@ export default function CheckoutClient() {
             </h1>
           </div>
           <p className="checkout__intro">
-            Check the pieces in your bag and add delivery details. This is a
-            front-end demonstration, so you will not pay anything and nothing
-            is shipped.
+            Check the pieces in your bag and add your delivery details. Our
+            concierge team confirms every order personally before dispatch.
           </p>
         </header>
 
@@ -307,15 +312,15 @@ export default function CheckoutClient() {
           <form ref={formRef} className="checkout__form" onSubmit={handleSubmit} noValidate>
             <div className="checkout__form-head">
               <h2 className="checkout__section-title">Delivery details</h2>
-              <p className="label-meta">Step 1 of 2 · demo only</p>
+              <p className="label-meta">Step 1 of 2</p>
             </div>
 
             <div className="checkout__demo-note" role="note">
               <Info size={17} strokeWidth={1.4} aria-hidden="true" />
               <p>
-                No payment step and no bank or card details are requested. The
-                details below are used only on this page to show how a demo
-                order confirmation works.
+                No payment is taken on this page. After you place the order, our
+                concierge team will call to confirm the piece and share a secure
+                payment link.
               </p>
             </div>
 
@@ -353,13 +358,12 @@ export default function CheckoutClient() {
             </div>
 
             <button type="submit" className="btn btn--dark checkout__submit">
-              <span>Place demo order · {formatINR(total)}</span>
+              <span>Place order · {formatINR(total)}</span>
               <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
             </button>
             <p className="checkout__fine">
-              Demo checkout. By placing this order you agree that it is a
-              front-end demonstration only: no payment is taken, no watch is
-              reserved or shipped, and all prices are sample figures.
+              By placing this order you agree to our terms of sale. Delivery
+              details are used only to fulfil this order.
             </p>
           </form>
 
@@ -422,13 +426,13 @@ export default function CheckoutClient() {
                 <dd>Complimentary</dd>
               </div>
               <div className="checkout__totals-total">
-                <dt>Demo total</dt>
+                <dt>Total</dt>
                 <dd>{formatINR(total)}</dd>
               </div>
             </dl>
             <p className="checkout__summary-note">
-              Sample prices in INR. No payment is collected. Prices and
-              specifications are illustrative sample data.
+              Prices in INR, inclusive of taxes. Complimentary insured delivery
+              across India.
             </p>
             <Link href="/watches" className="link-line checkout__back">
               <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />

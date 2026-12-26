@@ -162,7 +162,7 @@ export default function SearchOverlay({
                   : "A place to begin"}
               </p>
               <p className="search-results__hint">
-                {hasQuery ? "Press Enter to open the first result" : "Featured sample pieces"}
+                {hasQuery ? "Press Enter to open the first result" : "Featured pieces"}
               </p>
             </div>
 
@@ -190,10 +190,7 @@ export default function SearchOverlay({
                         </span>
                         <span className="search-result__model">{watch.model}</span>
                       </span>
-                      <span className="search-result__price">
-                        {formatINR(watch.price)}
-                        <span className="search-result__price-note">sample price</span>
-                      </span>
+                      <span className="search-result__price">{formatINR(watch.price)}</span>
                       <ArrowUpRight
                         className="search-result__arrow"
                         size={18}
@@ -211,7 +208,7 @@ export default function SearchOverlay({
                 </p>
                 <p>
                   Try a house such as Rolex, a style such as Diver, or a colour
-                  such as Blue. Our sample catalogue holds 12 pieces.
+                  such as Blue. Our collection holds 12 pieces.
                 </p>
                 <div className="search-empty__actions">
                   <button
@@ -236,8 +233,7 @@ export default function SearchOverlay({
             {matches.length > shown.length
               ? `Showing ${shown.length} of ${matches.length}. Refine your search to see more. `
               : ""}
-            Searches only the illustrative HOROLOG sample catalogue. Press Esc to
-            close.
+            Searches the HOROLOG collection. Press Esc to close.
           </p>
         </div>
       </div>

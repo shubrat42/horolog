@@ -84,7 +84,7 @@ export default function MobileMenu({
 
       <div className="mobile-menu__foot">
         <p>{storeConfig.tagline}</p>
-        <p>Concept showcase · India</p>
+        <p>Colaba, Mumbai · India</p>
       </div>
     </div>
   );

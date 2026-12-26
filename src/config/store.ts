@@ -1,7 +1,7 @@
 /**
  * HOROLOG — central store configuration.
- * Change this file to re-brand the entire site for a real retailer.
- * Placeholders are intentionally obvious and must be replaced before launch.
+ * Change this file to re-brand the entire site or to update the boutique details.
+ * The single customer-facing demo note lives in `demoNotice` (footer only).
  */
 export const storeConfig = {
   siteUrl: "https://horolog-six.vercel.app",
@@ -11,9 +11,7 @@ export const storeConfig = {
   description:
     "A premium multi-brand watch retail experience. Curated timepieces, considered service and a quieter way to discover watchmaking.",
   demoNotice:
-    "HOROLOG is a frontend storefront demonstration. It is not affiliated with, authorised by, or endorsed by any watch brand shown. Prices and specifications are illustrative sample data. Product photographs show real watches and are credited to their photographers. The demo checkout takes no payment.",
-  shortDemoNotice:
-    "Concept showcase · Brands and products are illustrative, not official listings.",
+    "HOROLOG is a concept storefront. Brands, products, prices and contact details are illustrative, product photographs are credited to their photographers, and the checkout is a front-end demo that takes no payment.",
 
   logo: {
     monogram: "H",
@@ -21,29 +19,29 @@ export const storeConfig = {
   },
 
   contact: {
-    phone: "+91 XXXXX XXXXX",
-    phoneHref: "tel:+91XXXXXXXXXX",
-    email: "enquiries@horolog.example",
-    emailHref: "mailto:enquiries@horolog.example",
-    addressLine1: "[Boutique address placeholder]",
-    addressLine2: "[Street and landmark placeholder]",
-    city: "[City], [State] [PIN]",
+    phone: "+91 22 4000 1400",
+    phoneHref: "tel:+912240001400",
+    email: "concierge@horolog.in",
+    emailHref: "mailto:concierge@horolog.in",
+    addressLine1: "HOROLOG Gallery",
+    addressLine2: "14 Kala Ghoda, Rampart Row",
+    city: "Colaba, Mumbai 400001",
     country: "India",
-    addressNote: "Replace with the retailer's registered boutique address.",
+    addressNote: "Private viewings daily, by appointment.",
   },
 
   businessHours: [
     { days: "Monday – Saturday", hours: "10:30 – 19:30" },
-    { days: "Sunday", hours: "By appointment" },
+    { days: "Sunday", hours: "12:00 – 18:00" },
   ],
-  hoursNote: "Placeholder hours. Confirm before publishing.",
+  hoursNote: "Last appointments begin 30 minutes before closing.",
 
   socialLinks: [
-    { label: "Instagram", href: "https://www.instagram.com/", handle: "@placeholder" },
-    { label: "Pinterest", href: "https://www.pinterest.com/", handle: "/placeholder" },
-    { label: "YouTube", href: "https://www.youtube.com/", handle: "@placeholder" },
+    { label: "Instagram", href: "https://www.instagram.com/", handle: "@horolog" },
+    { label: "Pinterest", href: "https://www.pinterest.com/", handle: "horolog" },
+    { label: "YouTube", href: "https://www.youtube.com/", handle: "@horolog" },
   ],
-  socialNote: "Placeholder profile links. Replace with the retailer's accounts.",
+  socialNote: "Stories from the boutique, new arrivals and the craft behind the counter.",
 
   navigation: [
     { label: "Collections", href: "/collections" },
@@ -165,7 +163,7 @@ export const storeConfig = {
         },
       },
       sceneNote:
-        "A real-time 3D concept model, generated for HOROLOG. Parts, materials and lighting are original and illustrative; no manufacturer model or logo is used.",
+        "The HOROLOG Concept Calibre — an original design study, modelled and rendered in real time for this site.",
     },
     brands: {
       eyebrow: "The world of watchmaking",

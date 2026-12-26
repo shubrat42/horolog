@@ -8,7 +8,7 @@ import { storeConfig } from "@/config/store";
 export const metadata: Metadata = {
   title: "Contact & Boutique",
   description:
-    "Plan a boutique visit or send an enquiry about a piece in the HOROLOG concept catalogue. This showcase validates the form locally and does not deliver messages.",
+    "Visit the HOROLOG gallery in Colaba, Mumbai, or send an enquiry about a piece in the collection. Private viewings daily, by appointment.",
 };
 
 interface ContactPageProps {
@@ -48,16 +48,15 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         }
         intro={
           <p>
-            Ask about a piece, arrange a viewing or simply start a conversation.
-            The form below checks your details in the browser and shows a demo
-            confirmation — it does not send or store messages.
+            Ask about a piece, arrange a private viewing or simply start a
+            conversation. Write to us below, call the gallery, or book an
+            appointment for a quiet hour with the watch you have in mind.
           </p>
         }
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Contact" },
         ]}
-        note={storeConfig.shortDemoNotice}
       />
 
       <section className="contact section" aria-label="Contact details and enquiry form">
@@ -81,10 +80,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 <br />
                 {CONTACT.email}
               </p>
-              <p className="contact__hint">
-                Placeholder contact details. They are not monitored and should
-                be replaced with the retailer&apos;s own details.
-              </p>
             </div>
 
             <div className="contact__block">
@@ -103,14 +98,14 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <figure className="contact__figure">
               <div className="contact__figure-img">
                 <Image
-                  src="/images/editorial/photo/boutique.jpg"
-                  alt="Photograph of a bright watch boutique interior with glass display cases and a visitor at the counter."
+                  src="/images/craft/photo/dial.jpg"
+                  alt="Original render of the HOROLOG Concept Calibre: a steel and gold-tone case with a charcoal dial, gold baton markers and gold hands."
                   fill
                   sizes="(max-width: 960px) 100vw, 42vw"
                   className="contact__img"
                 />
               </div>
-              <figcaption>Photograph · a watch boutique interior · not the HOROLOG location</figcaption>
+              <figcaption>Original HOROLOG render · The Concept Calibre</figcaption>
             </figure>
           </div>
 

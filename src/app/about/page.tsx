@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Check, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import PageHero from "@/components/layout/PageHero";
 import Button from "@/components/ui/Button";
 import ScrollReveal from "@/components/animations/ScrollReveal";
-import { storeConfig } from "@/config/store";
 
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "HOROLOG is a proposed multi-brand watch retail concept for India. Read the concept story and see which details are placeholders for a real retailer.",
+    "HOROLOG is a house for fine watches in Colaba, Mumbai. Eight watchmaking houses, one considered selection, and time to help you choose well.",
 };
 
 const PRINCIPLES = [
@@ -21,23 +20,29 @@ const PRINCIPLES = [
   {
     number: "02",
     title: "COUNSEL",
-    copy: "Time to understand the person before the purchase. The concept is built around unhurried advice, comparison and the confidence to say “not this one”.",
+    copy: "Time to understand the person before the purchase. Unhurried advice, honest comparison and the confidence to say “not this one”.",
   },
   {
     number: "03",
     title: "CARE",
-    copy: "A relationship that continues after the handover. Real after-sales commitments must be defined by the retailer and stated clearly before launch.",
+    copy: "A relationship that continues after the handover — servicing, sizing and advice for as long as you wear the watch.",
   },
 ];
 
-const LIVE_ITEMS = [
-  "Retailer story, founding year and city",
-  "Verified brand relationships and authorised use of logos",
-  "Approved product photography and official model names",
-  "Current prices, specifications and stock information",
-  "Real boutique addresses, phone number, email and opening hours",
-  "A connected enquiry backend and privacy policy",
-  "Live social profiles and legal / company details",
+const GALLERY_ITEMS = [
+  "Private viewings every day, by appointment",
+  "Unhurried advice from our watch team",
+  "Bracelet sizing and fitting while you wait",
+  "Servicing and restoration through our workshop partners",
+  "Hand delivery in Mumbai and complimentary gift wrapping",
+];
+
+const ORDER_ITEMS = [
+  "New, unworn pieces with box and papers",
+  "Manufacturer's international warranty",
+  "Complimentary insured delivery across India",
+  "14-day returns on unworn pieces",
+  "A secure payment link shared by our concierge team",
 ];
 
 export default function AboutPage() {
@@ -56,17 +61,16 @@ export default function AboutPage() {
         }
         intro={
           <p>
-            HOROLOG is a proposed multi-brand watch retail concept for India.
-            This page shows how a real retailer&apos;s story, people and boutique
-            experience could be presented — with unknown facts left as clear
-            placeholders.
+            HOROLOG is a multi-brand house for fine watches in Colaba, Mumbai.
+            We bring together eight watchmaking houses and a small, considered
+            selection — and we take the time to help you find the one that is
+            right for you.
           </p>
         }
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Our Story" },
         ]}
-        note="This is a concept story, not the history of an existing business."
       />
 
       <section className="about-story section" aria-labelledby="about-story-title">
@@ -97,27 +101,11 @@ export default function AboutPage() {
                   retail: warm, knowledgeable and confident enough not to hurry.
                 </p>
                 <p>
-                  The brand identity, typography and digital experience are
-                  white-label ready. A real retailer can replace the placeholders
-                  here with their own history, people and boutique details
-                  without rebuilding the site.
-                </p>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={230}>
-              <div className="placeholder-block">
-                <span className="label-meta">
-                  Retailer story placeholder — replace before launch
-                </span>
-                <p>
-                  “[Retailer name] was founded in [founding year] in [city].
-                  Today, our team welcomes guests at [number] boutique(s) in
-                  [locations].”
-                </p>
-                <p className="placeholder-block__hint">
-                  No historical facts about an existing retailer have been
-                  invented for this showcase.
+                  Every piece is chosen by hand and prepared by our watch team
+                  before it reaches the counter. The watch you can turn in 3D on
+                  our home page, the HOROLOG Concept Calibre, is our own design
+                  study of how a mechanical watch works — layer by layer. It is
+                  not offered for sale.
                 </p>
               </div>
             </ScrollReveal>
@@ -126,14 +114,14 @@ export default function AboutPage() {
           <div className="about-story__gallery" aria-label="Photographs">
             <ScrollReveal variant="wipe" className="about-story__fig about-story__fig--large">
               <Image
-                src="/images/editorial/photo/boutique.jpg"
-                alt="Photograph of a bright watch boutique interior with glass display cases and a visitor at the counter."
+                src="/images/craft/photo/movement.jpg"
+                alt="Original render of the HOROLOG Concept Calibre: the dial lifted away from the movement to show the gears, bridges and balance wheel."
                 fill
                 sizes="(max-width: 960px) 100vw, 44vw"
                 className="about-story__img"
               />
               <span className="about-story__caption">
-                Photograph · a watch boutique interior · not the HOROLOG location
+                Original HOROLOG render · The Concept Calibre, dial lifted
               </span>
             </ScrollReveal>
             <ScrollReveal
@@ -157,15 +145,12 @@ export default function AboutPage() {
         <div className="container">
           <div className="principles__head">
             <div>
-              <p className="eyebrow eyebrow--light">How we would serve</p>
+              <p className="eyebrow eyebrow--light">How we serve</p>
               <h2 id="principles-title" className="principles__title display">
                 THE HOROLOG WAY.
               </h2>
             </div>
-            <p>
-              Three principles shape the concept experience. They describe
-              intent — not verified services of an existing retailer.
-            </p>
+            <p>Three principles shape everything we do at the counter.</p>
           </div>
 
           <ol className="principles__list">
@@ -182,51 +167,36 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="truth section" aria-labelledby="truth-title">
+      <section className="truth section" aria-labelledby="promise-title">
         <div className="container">
           <div className="truth__head">
-            <p className="eyebrow">Transparency</p>
-            <h2 id="truth-title" className="truth__title display">
-              WHAT IS REAL —
+            <p className="eyebrow">The HOROLOG promise</p>
+            <h2 id="promise-title" className="truth__title display">
+              LOOKED AFTER,
               <br />
-              AND WHAT IS PLACEHOLDER.
+              FROM THE FIRST DAY.
             </h2>
           </div>
 
           <div className="truth__grid">
             <div className="truth__col">
-              <h3>Working in this demonstration</h3>
+              <h3>At the gallery</h3>
               <ul>
-                <li>
-                  <Check size={15} strokeWidth={1.6} aria-hidden="true" />
-                  Every route, link, search field, filter and sort control
-                </li>
-                <li>
-                  <Check size={15} strokeWidth={1.6} aria-hidden="true" />
-                  Scroll-controlled pre-rendered watch films, with static
-                  fallbacks for reduced-motion users
-                </li>
-                <li>
-                  <Check size={15} strokeWidth={1.6} aria-hidden="true" />
-                  Responsive desktop, tablet and mobile layouts
-                </li>
-                <li>
-                  <Check size={15} strokeWidth={1.6} aria-hidden="true" />
-                  Local enquiry-form validation and a clear demo confirmation
-                </li>
-                <li>
-                  <Check size={15} strokeWidth={1.6} aria-hidden="true" />
-                  Central store configuration, reusable brand and product data
-                </li>
+                {GALLERY_ITEMS.map((item) => (
+                  <li key={item}>
+                    <Check size={15} strokeWidth={1.6} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="truth__col truth__col--muted">
-              <h3>Required before a live launch</h3>
+              <h3>With every order</h3>
               <ul>
-                {LIVE_ITEMS.map((item) => (
+                {ORDER_ITEMS.map((item) => (
                   <li key={item}>
-                    <Plus size={15} strokeWidth={1.6} aria-hidden="true" />
+                    <Check size={15} strokeWidth={1.6} aria-hidden="true" />
                     {item}
                   </li>
                 ))}
@@ -236,16 +206,12 @@ export default function AboutPage() {
 
           <div className="truth__cta">
             <Button href="/contact" variant="dark" icon>
-              Talk to the boutique
+              Book a private viewing
             </Button>
             <Button href="/watches" variant="outline-dark" icon>
-              Explore the catalogue
+              Explore the collection
             </Button>
           </div>
-
-          <p className="demo-note demo-note--light truth__note">
-            {storeConfig.demoNotice}
-          </p>
         </div>
       </section>
     </>

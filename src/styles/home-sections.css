@@ -513,14 +513,6 @@
   overflow-wrap: anywhere;
 }
 
-.closing__placeholder-note {
-  margin-top: 1rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-  line-height: 1.6;
-  color: rgba(244, 240, 232, 0.42);
-}
-
 /* ---------- Responsive: home sections ---------- */
 
 @media (max-width: 1023px) {

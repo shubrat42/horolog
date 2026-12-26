@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1 className="not-found__title display">THIS SECOND IS NOT ON THE DIAL.</h1>
         <p className="not-found__copy">
           The page you were looking for has moved, or it never existed. Return
-          to the beginning, or browse the sample catalogue instead.
+          to the beginning, or browse the collection instead.
         </p>
         <div className="not-found__actions">
           <Button href="/" variant="dark" icon>

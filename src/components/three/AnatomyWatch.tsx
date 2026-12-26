@@ -128,16 +128,20 @@ export default function AnatomyWatch({
     const rig = createInitialRig(variant);
     const viewRig: CameraRig = { ...rig };
     const projection = new THREE.Vector3();
+    type LabelSide = "left" | "right" | "top" | "bottom";
     interface LabelNode {
       el: HTMLElement;
       chip: HTMLElement | null;
       index: number;
-      side: "left" | "right";
+      side: LabelSide;
       width: number;
       height: number;
     }
     let labelNodes: LabelNode[] = [];
-    let gap = 52;
+    let bboxGap = 14;
+    /** CSS: the chip starts at var(--leader) + 15px from the anchor. */
+    const CHIP_OFFSET = 15;
+    const MIN_LEADER = 18;
 
     // If the GL context cannot be created, fall back to the static poster and
     // legend instead of throwing inside the effect.
@@ -164,7 +168,7 @@ export default function AnatomyWatch({
     };
 
     const measureLabels = () => {
-      gap = Math.max(20, Math.min(42, window.innerWidth * 0.026)) + 15 + 8;
+      bboxGap = Math.max(8, Math.min(16, window.innerWidth * 0.011));
       for (const node of labelNodes) {
         if (!node.chip) continue;
         node.width = node.chip.offsetWidth;
@@ -275,8 +279,84 @@ export default function AnatomyWatch({
     canvas.addEventListener("pointercancel", endOrbitDrag);
     canvas.addEventListener("dblclick", onCanvasDoubleClick);
 
+    const partBox = new THREE.Box3();
+    const boxCorner = new THREE.Vector3();
+
+    type ScreenBounds = { left: number; right: number; top: number; bottom: number };
+
+    /** Screen-space bounds of a part (used when the watch fills the canvas). */
+    const partBounds = (part: THREE.Object3D | undefined, width: number, height: number) => {
+      if (!part) return null;
+      partBox.setFromObject(part);
+      if (partBox.isEmpty()) return null;
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (let i = 0; i < 8; i += 1) {
+        boxCorner.set(
+          i & 1 ? partBox.max.x : partBox.min.x,
+          i & 2 ? partBox.max.y : partBox.min.y,
+          i & 4 ? partBox.max.z : partBox.min.z
+        );
+        boxCorner.project(camera);
+        if (boxCorner.z < -1 || boxCorner.z > 1) continue;
+        const px = (boxCorner.x * 0.5 + 0.5) * width;
+        const py = (-boxCorner.y * 0.5 + 0.5) * height;
+        left = Math.min(left, px);
+        right = Math.max(right, px);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+      return Number.isFinite(left) && Number.isFinite(right)
+        ? { left, right, top, bottom }
+        : null;
+    };
+
+    /**
+     * Screen-space bounds of every mesh in the watch, so label chips can sit
+     * clear of the whole silhouette. Projects each mesh's own bounding box
+     * (a world-space box for the exploded assembly would clip against the
+     * camera and give wrong edges).
+     */
+    const watchBoundsOf = (group: THREE.Object3D, width: number, height: number) => {
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      group.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const bb = mesh.geometry.boundingBox;
+        if (!bb) return;
+        for (let i = 0; i < 8; i += 1) {
+          boxCorner.set(
+            i & 1 ? bb.max.x : bb.min.x,
+            i & 2 ? bb.max.y : bb.min.y,
+            i & 4 ? bb.max.z : bb.min.z
+          );
+          boxCorner.applyMatrix4(mesh.matrixWorld).project(camera);
+          if (boxCorner.z < -1 || boxCorner.z > 1) continue;
+          const px = (boxCorner.x * 0.5 + 0.5) * width;
+          const py = (-boxCorner.y * 0.5 + 0.5) * height;
+          left = Math.min(left, px);
+          right = Math.max(right, px);
+          top = Math.min(top, py);
+          bottom = Math.max(bottom, py);
+        }
+      });
+      return Number.isFinite(left) && Number.isFinite(right)
+        ? { left, right, top, bottom }
+        : null;
+    };
+
     const updateLabels = (progress: number, width: number, height: number) => {
       if (!parts) return;
+      const placed: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+      const edge = 6;
+      // Whole-watch screen bounds, computed once per frame when a label shows.
+      let watchBounds: ScreenBounds | null | undefined;
       for (const node of labelNodes) {
         const { def } = LABEL_ANCHORS[node.index];
         const { el } = node;
@@ -300,28 +380,116 @@ export default function AnatomyWatch({
         const x = (projection.x * 0.5 + 0.5) * width;
         const rawY = (-projection.y * 0.5 + 0.5) * height;
 
-        // Keep the caption chip inside the canvas: prefer its designed side,
-        // then the other side, and clamp the anchor vertically.
-        const need = gap + node.width;
-        const fits = (side: "left" | "right") =>
-          side === "right" ? x + need <= width - 4 : x - need >= 4;
-        let side = node.side;
-        if (side !== def.side && fits(def.side)) {
-          side = def.side;
-        } else if (!fits(side)) {
-          const other: "left" | "right" = side === "right" ? "left" : "right";
-          if (fits(other)) side = other;
-          else side = def.side;
+        // Keep each chip clear of the watch silhouette. Try, in order: the
+        // label's designed side, the other side, then above and below the
+        // watch (vertical leader) — whichever fits. The leader grows until the
+        // chip sits past the whole model on that side.
+        if (watchBounds === undefined) {
+          watchBounds = root ? watchBoundsOf(root, width, height) : null;
         }
+        const watch = watchBounds ?? null;
+        const leaderFor = (dir: LabelSide, bounds: ScreenBounds | null) => {
+          let clear = MIN_LEADER;
+          if (bounds) {
+            if (dir === "right") clear = bounds.right + bboxGap - x - CHIP_OFFSET;
+            else if (dir === "left") clear = x - bounds.left + bboxGap - CHIP_OFFSET;
+            else if (dir === "top") clear = rawY - bounds.top + bboxGap - CHIP_OFFSET;
+            else clear = bounds.bottom + bboxGap - rawY - CHIP_OFFSET;
+          }
+          return Math.max(MIN_LEADER, clear);
+        };
+        const fits = (dir: LabelSide, leaderLen: number) => {
+          if (dir === "right") return x + CHIP_OFFSET + leaderLen + node.width <= width - edge;
+          if (dir === "left") return x - CHIP_OFFSET - leaderLen - node.width >= edge;
+          if (dir === "top") return rawY - leaderLen - CHIP_OFFSET - node.height >= edge;
+          return rawY + leaderLen + CHIP_OFFSET + node.height <= height - edge;
+        };
+        const preferred = def.side;
+        const opposite: LabelSide = preferred === "right" ? "left" : "right";
+        let chosen: LabelSide | null = null;
+        let leader = MIN_LEADER;
+        for (const dir of [preferred, opposite] as LabelSide[]) {
+          const len = leaderFor(dir, watch);
+          if (fits(dir, len)) {
+            chosen = dir;
+            leader = len;
+            break;
+          }
+        }
+        if (!chosen) {
+          const topLen = leaderFor("top", watch);
+          const bottomLen = leaderFor("bottom", watch);
+          const topFits = fits("top", topLen);
+          const bottomFits = fits("bottom", bottomLen);
+          if (topFits && (!bottomFits || topLen <= bottomLen)) {
+            chosen = "top";
+            leader = topLen;
+          } else if (bottomFits) {
+            chosen = "bottom";
+            leader = bottomLen;
+          }
+        }
+        if (!chosen) {
+          // The watch fills the canvas on every side: clear just the named
+          // part, then clamp the chip inside the canvas.
+          const part = partBounds(parts.objects[def.part], width, height);
+          const fallbackSide: LabelSide = x > width / 2 ? "left" : "right";
+          const partLeader = leaderFor(fallbackSide, part);
+          const room =
+            fallbackSide === "right"
+              ? width - edge - node.width - x - CHIP_OFFSET
+              : x - edge - node.width - CHIP_OFFSET;
+          chosen = fallbackSide;
+          leader = Math.max(10, Math.min(partLeader, room));
+        }
+        const side: LabelSide = chosen;
         if (side !== node.side) {
           node.side = side;
-          el.classList.toggle("watch-label--right", side === "right");
-          el.classList.toggle("watch-label--left", side === "left");
+          for (const dir of ["left", "right", "top", "bottom"] as LabelSide[]) {
+            el.classList.toggle(`watch-label--${dir}`, side === dir);
+          }
         }
-        const half = node.height / 2 + 5;
-        const y = Math.min(height - half, Math.max(half, rawY));
 
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        // Place the chip, clamp it inside the canvas, then nudge it clear of
+        // any chip already placed this frame.
+        const half = node.height / 2 + 5;
+        let y: number;
+        let chipLeft: number;
+        let chipShift = 0;
+        // Vertical callouts keep the element on the anchor and let CSS place
+        // the chip above/below it; horizontal ones centre the chip on y.
+        let anchorY: number | null = null;
+        if (side === "top" || side === "bottom") {
+          chipLeft = Math.min(width - edge - node.width, Math.max(edge, x - node.width / 2));
+          chipShift = chipLeft + node.width / 2 - x;
+          const chipTop =
+            side === "top"
+              ? rawY - leader - CHIP_OFFSET - node.height
+              : rawY + leader + CHIP_OFFSET;
+          y = chipTop + node.height / 2;
+          anchorY = rawY;
+        } else {
+          chipLeft =
+            side === "right" ? x + CHIP_OFFSET + leader : x - CHIP_OFFSET - leader - node.width;
+          y = Math.min(height - half, Math.max(half, rawY));
+        }
+        const homeY = y;
+        const chipRight = chipLeft + node.width;
+        for (const prev of placed) {
+          const overlapX = chipLeft < prev.right + 6 && chipRight > prev.left - 6;
+          if (!overlapX) continue;
+          if (y + half > prev.top && y - half < prev.bottom) {
+            const below = prev.bottom + half + 4;
+            const above = prev.top - half - 4;
+            y = below <= height - half ? below : above >= half ? above : below;
+          }
+        }
+        y = Math.min(height - half, Math.max(half, y));
+        placed.push({ left: chipLeft, right: chipRight, top: y - half, bottom: y + half });
+        el.style.setProperty("--chip-shift", `${chipShift.toFixed(1)}px`);
+        el.style.setProperty("--leader", `${leader.toFixed(1)}px`);
+        const yEl = anchorY === null ? y : anchorY + (y - homeY);
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${yEl.toFixed(1)}px, 0)`;
         el.style.opacity = value.toFixed(3);
         el.style.visibility = value <= 0.002 ? "hidden" : "visible";
       }

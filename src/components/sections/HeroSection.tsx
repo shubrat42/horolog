@@ -101,8 +101,8 @@ export default function HeroSection() {
           {interactive && phase === "ready" ? (
             <p className="hero__live" aria-hidden="true">
               <span className="hero__live-dot" />
-              Real-time 3D
-              <span className="hero__live-extra"> · Drag to turn</span>
+              The HOROLOG Concept
+              <span className="hero__live-extra"> · Real-time 3D · Drag to turn</span>
             </p>
           ) : null}
 

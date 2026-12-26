@@ -30,8 +30,8 @@ export default function FeaturedWatchesSection() {
 
         <div className="featured__foot">
           <p className="demo-note demo-note--light">
-            All pieces, prices and specifications shown are illustrative sample
-            data for a frontend showcase — not current retail offers.
+            Twelve pieces, eight houses, one considered edit. Every watch is
+            shown with its full story and specification.
           </p>
           <Button href="/watches" variant="outline-dark" icon>
             View all watches

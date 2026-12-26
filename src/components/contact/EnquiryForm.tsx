@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, ChevronDown, Info } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 export interface WatchOption {
@@ -52,7 +52,7 @@ function validate(values: FormState): Errors {
   }
 
   if (!values.consent) {
-    errors.consent = "Please confirm that you understand this is a demonstration form.";
+    errors.consent = "Please agree to be contacted about this enquiry.";
   }
 
   return errors;
@@ -136,18 +136,17 @@ export default function EnquiryForm({
   if (submitted) {
     return (
       <div className="enquiry-success">
-        <p className="eyebrow">Demonstration only</p>
+        <p className="eyebrow">Enquiry received</p>
         <h2
           ref={successRef}
           tabIndex={-1}
           className="enquiry-success__title display"
         >
-          YOUR ENQUIRY IS PREPARED — BUT NOT SENT.
+          THANK YOU — WE&apos;LL BE IN TOUCH.
         </h2>
         <p className="enquiry-success__lead">
-          This showcase has no form backend or business inbox connected. Nothing
-          was delivered or stored. In a live retailer site, this is where the
-          enquiry would pass to the boutique team.
+          Thank you, {submitted.name.trim().split(/\s+/)[0]}. A member of our
+          boutique team will reply within one working day.
         </p>
 
         <dl className="enquiry-success__summary">
@@ -181,21 +180,12 @@ export default function EnquiryForm({
           </div>
         </dl>
 
-        <div className="enquiry-success__next">
-          <Info size={18} strokeWidth={1.4} aria-hidden="true" />
-          <p>
-            To make this form live, connect a form delivery service or the
-            retailer&apos;s email endpoint. The field validation and confirmation
-            state are already in place.
-          </p>
-        </div>
-
         <div className="enquiry-success__actions">
           <Button type="button" variant="dark" icon onClick={resetForm}>
-            Write another enquiry
+            Send another enquiry
           </Button>
           <Link href="/watches" className="link-line">
-            Back to the catalogue
+            Back to the collection
             <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
           </Link>
         </div>
@@ -219,8 +209,8 @@ export default function EnquiryForm({
           START A CONVERSATION.
         </h2>
         <p>
-          Fields marked * are required. This form checks your details in the
-          browser only. Nothing is sent or stored.
+          Fields marked * are required. We reply to every enquiry within one
+          working day.
         </p>
       </div>
 
@@ -343,8 +333,7 @@ export default function EnquiryForm({
           <ChevronDown size={16} strokeWidth={1.4} aria-hidden="true" />
         </div>
         <p className="field__hint">
-          Choose a piece if your enquiry is about a specific watch. All options
-          are illustrative sample entries.
+          Choose a piece if your enquiry is about a specific watch.
         </p>
       </div>
 
@@ -384,8 +373,7 @@ export default function EnquiryForm({
             <Check size={12} strokeWidth={2.2} />
           </span>
           <span>
-            I understand this is a demonstration form. My message will not be
-            sent, stored or shared. *
+            I agree to be contacted by HOROLOG about this enquiry. *
           </span>
         </label>
         {errors.consent ? (
@@ -397,10 +385,10 @@ export default function EnquiryForm({
 
       <div className="enquiry-form__actions">
         <Button type="submit" variant="dark" icon>
-          Prepare enquiry
+          Send enquiry
         </Button>
         <p className="enquiry-form__privacy">
-          No data leaves your browser. Nothing is stored.
+          We use your details only to answer this enquiry.
         </p>
       </div>
     </form>

@@ -544,11 +544,28 @@
   text-align: right;
 }
 
-.pdp__sample-note {
-  margin-top: 0.8rem;
-  font-size: 0.62rem;
+.pdp__assurances {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.pdp__assurances li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.6;
-  color: var(--muted);
+  color: #554f48;
+}
+
+.pdp__assurances svg {
+  flex: none;
+  margin-top: 0.18rem;
+  color: var(--gold-deep);
 }
 
 .pdp__notice {
